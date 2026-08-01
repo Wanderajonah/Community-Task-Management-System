@@ -1,0 +1,2 @@
+<div class="page-head"><div><h1>Reports</h1><p>Daily, weekly, monthly and yearly records can be filtered then exported.</p></div><div class="btn-group"><a class="btn btn-outline-secondary" href="<?= url('admin/reports?export=csv') ?>">CSV</a><a class="btn btn-outline-secondary" href="<?= url('admin/reports?export=excel') ?>">Excel</a><a class="btn btn-outline-secondary" href="<?= url('admin/reports?export=pdf') ?>">PDF</a></div></div>
+<div class="panel"><?php $tasks=$rows; require APP_PATH . '/views/tasks/_table.php'; ?></div>

@@ -1,0 +1,10 @@
+.env
+/vendor/*
+!/vendor/.gitkeep
+/storage/logs/*.log
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+Thumbs.db
+.DS_Store
+
+/mysql_data/

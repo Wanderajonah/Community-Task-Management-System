@@ -1,0 +1,1 @@
+<div class="auth-card"><h1>Reset Password</h1><form method="post" action="<?= url('forgot-password') ?>" class="stack-form"><?= csrf_field() ?><input class="form-control" type="email" name="email" placeholder="Email address" required><button class="btn btn-success">Send reset link</button></form></div>
