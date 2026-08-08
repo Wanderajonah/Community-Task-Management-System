@@ -8,7 +8,7 @@
     if ($modal) return;
     var html = [
       '<div class="modal fade task-dialog-modal" id="postTaskModal" tabindex="-1" aria-hidden="true">',
-      '  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">',
+      '  <div class="modal-dialog modal-dialog-scrollable">',
       '    <div class="modal-content">',
       '      <div class="modal-header"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>',
       '      <div class="modal-body"></div>',
@@ -25,6 +25,9 @@
     $modal.on('shown.bs.modal', function () {
       $(this).find('[data-other-select]').each(function () {
         if ($(this).val() === '__other') syncOtherInput($(this));
+      });
+      $(this).find('[data-pay-type]').each(function () {
+        syncPayType($(this));
       });
     });
   }
@@ -70,8 +73,19 @@
     }
   }
 
+  function syncPayType($sel) {
+    var volunteer = $sel.val() === 'volunteer';
+    $('[data-pay-fields]').each(function () {
+      $(this).toggle(!volunteer);
+    });
+  }
+
   $(document).on('change.tkPost', '[data-other-select]', function () {
     syncOtherInput($(this));
+  });
+
+  $(document).on('change.tkPost', '[data-pay-type]', function () {
+    syncPayType($(this));
   });
 
   function wireForm($f) {

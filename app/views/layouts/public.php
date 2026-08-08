@@ -4,8 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? config('app.name')) ?></title>
-    <link rel="shortcut icon" type="image/x-icon" href="<?= asset('images/favicon.png') ?>">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="<?= asset('images/favicon.png') ?>">    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
     <link href="<?= asset('css/app.css') ?>" rel="stylesheet">
@@ -14,7 +13,9 @@
 <body>
 
 <div class="preloader" id="preloader">
-    <div class="loader-logo"><span>Banda</span> CTMS</div>
+    <div class="loader-logo">
+        <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="loader-logo-img">
+    </div>
     <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
 </div>
 
@@ -39,7 +40,9 @@
 <header class="header">
     <div class="container">
         <div class="header-inner">
-            <a href="<?= url('') ?>" class="header-logo"><span>Banda</span> CTMS</a>
+            <a href="<?= url('') ?>" class="header-logo">
+                <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="header-logo-img">
+            </a>
             <nav class="header-nav" id="mobileNav">
                 <a href="#about">About</a>
                 <a href="#categories">Services</a>
@@ -57,7 +60,7 @@
                 <a class="cp-btn cp-btn-sm cp-btn-outline d-none d-lg-inline-flex" href="<?= url('login') ?>">Login</a>
                 <a class="cp-btn cp-btn-sm d-none d-lg-inline-flex" href="<?= url('register') ?>">
                     <span class="btn-text">Get Started</span>
-                    <span class="btn-icon"><i class="fa-regular fa-arrow-right"></i></span>
+                    <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
                 </a>
                 <div class="mobile-toggle" id="mobileToggle">
                     <span></span><span></span><span></span>
@@ -80,8 +83,10 @@
     <div class="container">
         <div class="footer-grid">
             <div>
-                <a href="<?= url('') ?>" class="footer-logo"><span>Banda</span> CTMS</a>
-                <p>Community-based task management connecting trusted local workers with households and businesses across Banda, Nakawa Division.</p>
+                <a href="<?= url('') ?>" class="footer-logo">
+                    <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="footer-logo-img">
+                </a>
+                <p>The Community-Based Task Management System (CTMS) connects people looking for jobs with households, businesses and organisations advertising work with households and businesses across Banda, Nakawa Division.</p>
                 <div class="social-links">
                     <a href="#"><i class="fab fa-facebook-f"></i></a>
                     <a href="#"><i class="fab fa-twitter"></i></a>
@@ -119,7 +124,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            &copy; <?= date('Y') ?> Banda Community Task Management System. All rights reserved.
+            &copy; <?= date('Y') ?> Community Task Management System (CTMS). All rights reserved.
         </div>
     </div>
 </footer>

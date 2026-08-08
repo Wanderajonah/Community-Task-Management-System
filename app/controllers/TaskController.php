@@ -5,17 +5,21 @@ final class TaskController extends Controller
 {
     public function index(): void
     {
+        $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
         $this->view('tasks/index', [
             'title' => 'Community Jobs',
             'tasks' => (new Task())->listing(Request::all()),
             'categories' => (new Platform())->categories(),
-        ], 'dashboard');
+            'organizations' => (new Task())->organization(),
+            'workers' => (new User())->popularWorkers(),
+        ], $layout);
     }
 
     public function createDialog(): void
     {
         $categories = (new Platform())->categories();
         $communities = (new Platform())->communities();
+        $organizations = (new Task())->organization();
         require APP_PATH . '/views/tasks/_post_dialog.php';
     }
 
@@ -31,6 +35,11 @@ final class TaskController extends Controller
         $newCommunity = trim((string)($data['new_community'] ?? ''));
         if (($data['community_id'] ?? '') === '__other' && $newCommunity === '') {
             $errors[] = 'Please enter the new community name.';
+        }
+        $minAge = (int)($data['min_age'] ?? 0);
+        $maxAge = (int)($data['max_age'] ?? 0);
+        if ($minAge > 0 && $maxAge > 0 && $minAge > $maxAge) {
+            $errors[] = 'Minimum age cannot be greater than maximum age.';
         }
 
         if ($errors) {
@@ -60,10 +69,27 @@ final class TaskController extends Controller
         }
         unset($data['new_community']);
 
+        if (($data['job_type'] ?? '') === 'volunteer') {
+            $data['pay_rate'] = 0;
+            $data['pay_period'] = 'negotiable';
+        }
+        $data['organization_id'] = ($data['organization_id'] ?? '') !== '' ? $data['organization_id'] : null;
+
         $data['client_id'] = auth()['id'];
+        $isAdmin = has_role(['admin']);
+        if ($isAdmin) {
+            $data['status'] = 'open';
+            $data['approval_status'] = 'approved';
+        } else {
+            $data['status'] = 'pending_approval';
+            $data['approval_status'] = 'pending';
+        }
         $id = (new Task())->create($data);
         (new Platform())->audit(auth()['id'], 'create', 'tasks', $id);
-        Session::flash('success', 'Task posted and visible to available workers.');
+        if ($isAdmin) {
+            (new Notification())->create((int)$data['client_id'], 'Your job is live', 'Your job has been approved and is now visible to job seekers.', url('tasks/show?id=' . $id));
+        }
+        Session::flash('success', $isAdmin ? 'Job advertised and now visible to job seekers.' : 'Job submitted for review. An admin will approve it before it goes live.');
         if (Request::wantsJson()) {
             $this->json(['ok' => true]);
             return;
@@ -102,31 +128,54 @@ final class TaskController extends Controller
         $task = (new Task())->find((int)Request::input('id'));
         if (!$task) {
             http_response_code(404);
-            $this->view('errors/404', ['title' => 'Task not found']);
+            $this->view('errors/404', ['title' => 'Job not found']);
             return;
         }
-        $this->view('tasks/show', ['title' => $task['title'], 'task' => $task, 'applications' => (new Task())->applications((int)$task['id'])], 'dashboard');
+        $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
+        $this->view('tasks/show', ['title' => $task['title'], 'task' => $task, 'applications' => (new Task())->applications((int)$task['id'])], $layout);
     }
 
     public function edit(): void
     {
         $task = (new Task())->find((int)Request::input('id'));
-        $this->view('tasks/form', ['title' => 'Edit Task', 'task' => $task, 'categories' => (new Platform())->categories(), 'communities' => (new Platform())->communities()], 'dashboard');
+        $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
+        $this->view('tasks/form', ['title' => 'Edit Job', 'task' => $task, 'categories' => (new Platform())->categories(), 'communities' => (new Platform())->communities(), 'organizations' => (new Task())->organization()], $layout);
     }
 
     public function update(): void
     {
-        (new Task())->update((int)Request::input('id'), Request::all());
+        $data = Request::all();
+        if (($data['job_type'] ?? '') === 'volunteer') {
+            $data['pay_rate'] = 0;
+            $data['pay_period'] = 'negotiable';
+        }
+        $data['organization_id'] = ($data['organization_id'] ?? '') !== '' ? $data['organization_id'] : null;
+        (new Task())->update((int)Request::input('id'), $data);
         (new Platform())->audit(auth()['id'], 'update', 'tasks', (int)Request::input('id'));
-        Session::flash('success', 'Task updated.');
+        Session::flash('success', 'Job updated.');
         redirect('tasks/show?id=' . (int)Request::input('id'));
     }
 
     public function apply(): void
     {
-        (new Task())->apply((int)Request::input('task_id'), auth()['id'], (string)Request::input('message'), (float)Request::input('bid_amount'));
-        (new Platform())->audit(auth()['id'], 'apply', 'tasks', (int)Request::input('task_id'));
-        Session::flash('success', 'Application submitted.');
+        $taskId = (int)Request::input('task_id');
+        $cvPath = $this->storeUpload($_FILES['cv_file'] ?? null);
+        $letterPath = $this->storeUpload($_FILES['letter_file'] ?? null);
+        (new Task())->apply($taskId, auth()['id'], (string)Request::input('message'), (float)Request::input('bid_amount'), $cvPath, $letterPath);
+        (new Platform())->audit(auth()['id'], 'apply', 'tasks', $taskId);
+        Session::flash('success', 'Application submitted with your document(s).');
+        redirect('tasks/show?id=' . $taskId);
+    }
+
+    public function respond(): void
+    {
+        $response = trim((string)Request::input('response'));
+        if ($response === '') {
+            Session::flash('error', 'Write a response before sending.');
+            redirect('tasks/show?id=' . (int)Request::input('task_id'));
+        }
+        (new Task())->respond((int)Request::input('application_id'), $response);
+        Session::flash('success', 'Response sent to the applicant.');
         redirect('tasks/show?id=' . (int)Request::input('task_id'));
     }
 
@@ -161,7 +210,33 @@ final class TaskController extends Controller
             'provider_reference' => (string)Request::input('provider_reference'),
         ]);
         (new Platform())->audit(auth()['id'], 'payment', 'tasks', (int)Request::input('task_id'));
-        Session::flash('success', 'Payment recorded.');
+        Session::flash('success', 'Payment recorded. A ' . config('app.commission_label') . ' platform commission is applied.');
         redirect('tasks/show?id=' . (int)Request::input('task_id'));
+    }
+
+    private function storeUpload(?array $file): ?string
+    {
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+            return null;
+        }
+        $size = (int)($file['size'] ?? 0);
+        if ($size <= 0 || $size > 5 * 1024 * 1024) {
+            return null;
+        }
+        $allowed = ['application/pdf' => 'pdf', 'application/msword' => 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx'];
+        $mime = (string)($file['type'] ?? '');
+        if (!isset($allowed[$mime])) {
+            return null;
+        }
+        $name = preg_replace('/[^A-Za-z0-9._-]/', '-', pathinfo((string)$file['name'], PATHINFO_FILENAME));
+        $name = substr($name, 0, 60) . '-' . bin2hex(random_bytes(4)) . '.' . $allowed[$mime];
+        $dir = BASE_PATH . '/storage/uploads/documents';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+            return null;
+        }
+        return 'uploads/documents/' . $name;
     }
 }

@@ -11,6 +11,7 @@ final class AdminController extends Controller
             'stats' => $platform->stats(),
             'series' => $platform->dashboardSeries(),
             'recentTasks' => $platform->recentTasks(),
+            'pendingTasks' => $platform->pendingApprovals(),
             'communities' => $platform->topCommunities(),
             'monthly' => $platform->thisMonth(),
         ], 'admin');
@@ -18,7 +19,10 @@ final class AdminController extends Controller
 
     public function users(): void
     {
-        $this->view('admin/users', ['title' => 'Users', 'users' => (new User())->listing(Request::all())], 'admin');
+        $filters = Request::all();
+        $role = ($filters['role'] ?? '') === 'worker' ? 'worker' : 'client';
+        $filters['role'] = $role;
+        $this->view('admin/users', ['title' => $role === 'worker' ? 'Workers' : 'Clients', 'users' => (new User())->listing($filters)], 'admin');
     }
 
     public function verifyWorker(): void
@@ -30,7 +34,74 @@ final class AdminController extends Controller
 
     public function tasks(): void
     {
-        $this->view('admin/tasks', ['title' => 'Tasks', 'tasks' => (new Task())->listing(Request::all()), 'categories' => (new Platform())->categories()], 'admin');
+        $filters = Request::all();
+        $filters['include_pending'] = 1;
+        $this->view('admin/tasks', ['title' => 'Tasks', 'tasks' => (new Task())->listing($filters), 'categories' => (new Platform())->categories()], 'admin');
+    }
+
+    public function taskApproval(): void
+    {
+        $taskId = (int)Request::input('task_id');
+        $action = (string)Request::input('action');
+        if (!in_array($action, ['approve', 'reject'], true)) {
+            Session::flash('error', 'Invalid approval action.');
+            redirect('admin/tasks');
+        }
+        $task = (new Task())->find($taskId);
+        if (!$task) {
+            Session::flash('error', 'Task not found.');
+            redirect('admin/tasks');
+        }
+        (new Task())->approve($taskId, $action);
+        (new Platform())->audit(auth()['id'], $action, 'tasks', $taskId);
+        (new Notification())->create((int)$task['client_id'], $action === 'approve' ? 'Your job is live' : 'Your job was not approved', $action === 'approve'
+            ? 'Your job "' . $task['title'] . '" has been approved and is now visible to job seekers.'
+            : 'Your job "' . $task['title'] . '" was reviewed and not approved. Contact the community admins for details.', url('tasks/show?id=' . $taskId));
+        Session::flash('success', 'Task ' . $action . 'd and the client has been notified.');
+        redirect('admin/tasks');
+    }
+
+    public function userStatus(): void
+    {
+        $target = (new User())->find((int)Request::input('user_id'));
+        if (!$target || in_array($target['role'], ['admin'], true)) {
+            Session::flash('error', 'That account cannot be modified.');
+            redirect('admin/users?role=' . urlencode((string)Request::input('role')));
+        }
+        $status = (string)Request::input('status');
+        if (!in_array($status, ['active', 'suspended'], true)) {
+            Session::flash('error', 'Invalid account status.');
+            redirect('admin/users?role=' . urlencode((string)Request::input('role')));
+        }
+        (new User())->setStatus((int)$target['id'], $status);
+        (new Platform())->audit(auth()['id'], $status, 'users', (int)$target['id']);
+        Session::flash('success', ($target['role'] === 'worker' ? 'Worker' : 'Account') . ' ' . $status . '.');
+        redirect('admin/users?role=' . urlencode((string)Request::input('role')));
+    }
+
+    public function createUserForm(): void
+    {
+        $this->view('admin/user_form', ['title' => 'Add User', 'communities' => (new Platform())->communities()], 'admin');
+    }
+
+    public function storeUser(): void
+    {
+        $data = Request::all();
+        $errors = Validator::require($data, ['name' => 'Name', 'email' => 'Email', 'phone' => 'Phone', 'password' => 'Password', 'role' => 'Role']);
+        if ($errors || !Validator::email((string)$data['email']) || !in_array($data['role'], ['client', 'worker'], true)) {
+            Session::flash('error', 'Please complete the form correctly with a valid email.');
+            redirect('admin/users/create');
+        }
+        if ((new User())->findByEmail((string)$data['email'])) {
+            Session::flash('error', 'An account already exists for that email.');
+            redirect('admin/users/create');
+        }
+        $data['email_verified_at'] = date('Y-m-d H:i:s');
+        $data['status'] = 'active';
+        $id = (new User())->create($data);
+        (new Platform())->audit(auth()['id'], 'create', 'users', $id);
+        Session::flash('success', ($data['role'] === 'worker' ? 'Worker' : 'Client') . ' account created.');
+        redirect($data['role'] === 'worker' ? 'admin/users?role=worker' : 'admin/users?role=client');
     }
 
     public function manage(): void

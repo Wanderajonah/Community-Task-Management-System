@@ -7,12 +7,13 @@ final class ChatController extends Controller
     {
         $message = new Message();
         $conversationId = (int)Request::input('conversation_id');
+        $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
         $this->view('chat/index', [
             'title' => 'Chat',
             'conversations' => $message->conversations(auth()['id']),
             'conversationId' => $conversationId,
             'messages' => $conversationId ? $message->messages($conversationId) : [],
-        ], 'dashboard');
+        ], $layout);
     }
 
     public function send(): void

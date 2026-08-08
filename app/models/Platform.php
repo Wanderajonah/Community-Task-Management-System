@@ -8,11 +8,15 @@ final class Platform extends Model
         return [
             'users' => (int)$this->first('SELECT COUNT(*) total FROM users WHERE deleted_at IS NULL')['total'],
             'workers' => (int)$this->first('SELECT COUNT(*) total FROM users WHERE role="worker" AND deleted_at IS NULL')['total'],
+            'clients' => (int)$this->first('SELECT COUNT(*) total FROM users WHERE role IN ("client","organization") AND deleted_at IS NULL')['total'],
+            'organizations' => (int)$this->first('SELECT COUNT(*) total FROM organizations WHERE status="active"')['total'],
+            'announcements' => (int)$this->first('SELECT COUNT(*) total FROM announcements WHERE status="published"')['total'],
             'tasks' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE deleted_at IS NULL')['total'],
             'completed' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status="completed"')['total'],
             'in_progress' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status="in_progress"')['total'],
             'assigned' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status="assigned"')['total'],
             'pending' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status IN ("open","pending_approval")')['total'],
+            'approvals' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status="pending_approval" AND deleted_at IS NULL')['total'],
             'revenue' => (float)$this->first('SELECT COALESCE(SUM(platform_fee),0) total FROM payments WHERE status="completed"')['total'],
             'communities' => (int)$this->first('SELECT COUNT(*) total FROM communities WHERE status="active"')['total'],
         ];
@@ -53,6 +57,8 @@ final class Platform extends Model
                 FROM users u JOIN worker_profiles wp ON wp.user_id=u.id LEFT JOIN communities c ON c.id=u.community_id LEFT JOIN ratings r ON r.reviewee_id=u.id
                 WHERE u.role="worker" AND u.status="active" GROUP BY u.id ORDER BY rating DESC,u.created_at DESC LIMIT 8'),
             'jobs' => $this->all('SELECT t.*,c.name category,u.name client,cm.name community FROM tasks t JOIN categories c ON c.id=t.category_id JOIN users u ON u.id=t.client_id LEFT JOIN communities cm ON cm.id=t.community_id WHERE t.status="open" ORDER BY t.created_at DESC LIMIT 8'),
+            'organizations' => $this->all('SELECT o.*,(SELECT COUNT(*) FROM tasks t WHERE t.organization_id=o.id) jobs_count FROM organizations o WHERE o.status="active" ORDER BY o.name LIMIT 8'),
+            'announcements' => $this->all('SELECT * FROM announcements WHERE status="published" ORDER BY published_at DESC LIMIT 4'),
             'reviews' => $this->all('SELECT r.*,u.name reviewer,rv.name reviewee FROM ratings r JOIN users u ON u.id=r.reviewer_id JOIN users rv ON rv.id=r.reviewee_id WHERE r.status="published" ORDER BY r.created_at DESC LIMIT 6'),
             'faqs' => $this->all('SELECT * FROM cms_pages WHERE type="faq" AND status="published" ORDER BY sort_order'),
             'testimonials' => $this->all('SELECT * FROM testimonials WHERE status="published" ORDER BY created_at DESC LIMIT 6'),
@@ -76,7 +82,14 @@ final class Platform extends Model
         return $this->all('SELECT t.id,t.title,t.budget,t.status,t.due_at,t.created_at,c.name category,c.icon,u.name client,w.name worker
             FROM tasks t JOIN categories c ON c.id=t.category_id JOIN users u ON u.id=t.client_id
             LEFT JOIN users w ON w.id=t.assigned_worker_id
-            WHERE t.deleted_at IS NULL ORDER BY t.created_at DESC LIMIT 8');
+            WHERE t.deleted_at IS NULL ORDER BY t.created_at DESC LIMIT 5');
+    }
+
+    public function pendingApprovals(): array
+    {
+        return $this->all('SELECT t.id,t.title,t.budget,t.status,t.due_at,t.created_at,c.name category,c.icon,u.name client
+            FROM tasks t JOIN categories c ON c.id=t.category_id JOIN users u ON u.id=t.client_id
+            WHERE t.status="pending_approval" AND t.deleted_at IS NULL ORDER BY t.created_at DESC LIMIT 5');
     }
 
     public function thisMonth(): array

@@ -1,5 +1,9 @@
 $(function(){
-  $('.data-table').DataTable({pageLength:10,responsive:true,order:[]});
+  if ($.fn.DataTable) {
+    const dtBase = {pageLength:10, autoWidth:false, order:[]};
+    $('.data-table').not('.dt-no-search').DataTable(dtBase);
+    $('.data-table.dt-no-search').DataTable(Object.assign({}, dtBase, {searching:false}));
+  }
   $('[data-confirm]').on('submit',function(e){
     e.preventDefault();
     const form=this;

@@ -13,4 +13,99 @@ $(function () {
   if (chatThread) {
     chatThread.scrollTop = chatThread.scrollHeight;
   }
+
+  if (window.__dashSeries && window.Chart) {
+    const s = window.__dashSeries;
+    const font = "'Inter', system-ui, sans-serif";
+
+    Chart.defaults.font.family = font;
+    Chart.defaults.color = '#64748b';
+
+    const tooltip = {
+      backgroundColor: '#ffffff',
+      borderColor: '#e2e8f0',
+      borderWidth: 1,
+      titleColor: '#0f172a',
+      bodyColor: '#334155',
+      padding: 10,
+      cornerRadius: 8,
+      titleFont: { family: font, weight: 'bold' },
+      bodyFont: { family: font }
+    };
+
+    const grid = 'rgba(148, 163, 184, .18)';
+
+    const main = document.getElementById('tkMainChart');
+    if (main && s.labels && s.primary) {
+      const datasets = [{
+        label: s.primary.name,
+        data: s.primary.data,
+        borderColor: '#286cf0',
+        backgroundColor: 'rgba(40, 108, 240, .10)',
+        fill: true,
+        tension: .4,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#286cf0',
+        borderWidth: 2.5
+      }];
+      if (s.secondary) {
+        datasets.push({
+          label: s.secondary.name,
+          data: s.secondary.data,
+          borderColor: '#22C55E',
+          backgroundColor: 'rgba(34, 197, 94, .08)',
+          fill: true,
+          tension: .4,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#22C55E',
+          borderWidth: 2.5
+        });
+      }
+      new Chart(main, {
+        type: 'line',
+        data: { labels: s.labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: '#64748b' } },
+            tooltip
+          },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#94a3b8' } },
+            y: { beginAtZero: true, grid: { color: grid, borderDash: [3, 3] }, border: { display: false }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+    }
+
+    const cats = document.getElementById('tkCatsChart');
+    if (cats && s.categories && s.categories.length) {
+      const colors = ['#286cf0', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6'];
+      new Chart(cats, {
+        type: 'doughnut',
+        data: {
+          labels: s.categories.map(c => c.label),
+          datasets: [{
+            data: s.categories.map(c => c.value),
+            backgroundColor: colors.slice(0, s.categories.length),
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: Object.assign({}, tooltip, { callbacks: { label: c => ' ' + c.parsed + ' jobs' } })
+          }
+        }
+      });
+    }
+  }
 });

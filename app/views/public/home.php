@@ -7,11 +7,11 @@
                 <div class="hero-content">
                     <span class="hero-badge"><i class="bi bi-geo-alt-fill"></i> Banda, Nakawa Division</span>
                     <h1 class="hero-title">Find trusted workers for <span>community jobs</span></h1>
-                    <p class="hero-desc">A centralized marketplace for cleaning, gardening, repairs, moving, painting, and other short-term tasks across Banda zones. Connect with verified local workers instantly.</p>
+                    <p class="hero-desc">A centralized marketplace for cleaning, gardening, repairs, moving and painting tasks across Banda zones — with verified local workers, ratings and community oversight.</p>
                     <div class="hero-actions">
                         <a class="cp-btn" href="<?= url('register') ?>">
                             <span class="btn-text">Post a Task</span>
-                            <span class="btn-icon"><i class="fa-regular fa-arrow-right"></i></span>
+                            <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
                         </a>
                         <a class="cp-btn cp-btn-outline" href="<?= url('register') ?>">
                             <span class="btn-text">Become a Worker</span>
@@ -19,6 +19,9 @@
                     </div>
                     <div class="hero-stats-wrap">
                         <div class="avatars">
+                            <span>JM</span>
+                            <span>SA</span>
+                            <span>PK</span>
                             <span class="avatar-icon"><i class="fa-regular fa-plus"></i></span>
                         </div>
                         <div>
@@ -29,7 +32,7 @@
                                 <i class="fa-solid fa-star"></i>
                                 <i class="fa-solid fa-star muted"></i>
                             </div>
-                            <div class="stat-text">Trusted by <?= e($stats['users']) ?>+ Community Members</div>
+                            <div class="stat-text">Trusted by <?= e($stats['users']) ?>+ community members</div>
                         </div>
                     </div>
                 </div>
@@ -42,14 +45,7 @@
                         <div class="card-icon green"><i class="fa-regular fa-bolt"></i></div>
                         <div>
                             <div class="card-label">Real-time Matching</div>
-                            <div class="card-value"><?= e($stats['completed']) ?> done</div>
-                        </div>
-                    </div>
-                    <div class="hero-card bottom-left">
-                        <div class="card-icon gold"><i class="fa-regular fa-star"></i></div>
-                        <div>
-                            <div class="card-label">Verified Workers</div>
-                            <div class="card-value"><?= e($stats['workers']) ?> available</div>
+                            <div class="card-value"><?= e($stats['completed']) ?> jobs done</div>
                         </div>
                     </div>
                 </div>
@@ -77,6 +73,50 @@
                 <div class="stat-number"><?= e($stats['communities']) ?></div>
                 <div class="stat-label">Communities</div>
             </div>
+            <div class="stat-item">
+                <div class="stat-number"><?= e($stats['organizations']) ?></div>
+                <div class="stat-label">Organisations</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number"><?= e($stats['announcements']) ?></div>
+                <div class="stat-label">Announcements</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="sides" class="section sides-section">
+    <div class="container">
+        <div class="section-heading text-center" style="justify-items:center;">
+            <h4 class="sub-title" style="justify-content:center;">Who It Serves</h4>
+            <h2 class="section-title">Job seekers <span style="color:var(--cp-primary)">&amp;</span> job posters</h2>
+            <p class="mt-2">The system brings the two sides of Banda's labour market together in one place.</p>
+        </div>
+        <div class="sides-grid">
+            <div class="side-card">
+                <div class="side-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <span class="side-count"><?= e($stats['workers']) ?>+</span>
+                <h3>Job Seekers</h3>
+                <p>Workers looking for jobs apply with a CV or application letter, bid on paid adverts or join volunteer opportunities across Banda.</p>
+                <ul>
+                    <li><i class="fa-solid fa-circle-check"></i> Apply with CV &amp; cover letter</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Browse paid &amp; volunteer jobs</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Get hired, rated and reviewed</li>
+                </ul>
+                <a class="cp-btn cp-btn-outline" href="<?= url('register') ?>"><span class="btn-text">Register as a Job Seeker</span></a>
+            </div>
+            <div class="side-card">
+                <div class="side-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                <span class="side-count"><?= e($stats['clients']) ?>+</span>
+                <h3>Job Posters</h3>
+                <p>Clients and organisations advertise jobs with standard advert fields — qualifications, required skills, age bracket, pay rate and period.</p>
+                <ul>
+                    <li><i class="fa-solid fa-circle-check"></i> Advertise through Banda organisations</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Shortlist from CVs &amp; letters</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Pay a <?= e(config('app.commission_label')) ?> platform fee</li>
+                </ul>
+                <a class="cp-btn" href="<?= url('register') ?>"><span class="btn-text">Register as a Job Poster</span></a>
+            </div>
         </div>
     </div>
 </section>
@@ -84,13 +124,25 @@
 <section id="about" class="section about-section">
     <div class="container">
         <div class="about-grid">
-            <div class="about-img about-img-1">
-                <img src="<?= asset('images/about-1.jpg') ?>" alt="Community workers">
+            <div class="about-images">
+                <div class="about-img about-img-1">
+                    <img src="<?= asset('images/about-1.jpg') ?>" alt="Community worker on a gardening task">
+                </div>
+                <div class="about-img about-img-2">
+                    <img src="<?= asset('images/about-2.jpg') ?>" alt="Banda community members collaborating">
+                </div>
+                <div class="about-exp">
+                    <div class="exp-icon"><i class="fa-regular fa-users"></i></div>
+                    <div>
+                        <div class="exp-number"><?= e($stats['communities']) ?></div>
+                        <div class="exp-label">Active Communities</div>
+                    </div>
+                </div>
             </div>
             <div class="about-content">
                 <div class="section-heading">
-                    <h4 class="sub-title">About Banda CTMS</h4>
-                    <h2 class="section-title">Building stronger communities through <span style="color:var(--cp-primary)">smart task matching</span></h2>
+                    <h4 class="sub-title">About the System</h4>
+                    <h2 class="section-title">Smart matching, <span style="color:var(--cp-primary)">stronger communities</span></h2>
                     <p class="mt-3">The system replaces scattered WhatsApp posts, notice boards and word-of-mouth brokers with one low-cost platform for verified local jobs, worker profiles, ratings and community oversight.</p>
                 </div>
                 <div class="about-features">
@@ -132,9 +184,6 @@
                     </div>
                 </div>
             </div>
-            <div class="about-img about-img-2">
-                <img src="<?= asset('images/about-2.jpg') ?>" alt="Community collaboration">
-            </div>
         </div>
     </div>
 </section>
@@ -152,14 +201,14 @@
                     <div class="svc-icon"><i class="bi <?= e($cat['icon']) ?>"></i></div>
                     <h3><?= e($cat['name']) ?></h3>
                     <p><?= e($cat['description']) ?></p>
-                    <a href="<?= url('register') ?>" class="read-link">Find Workers <i class="fa-regular fa-arrow-right"></i></a>
+                    <a href="<?= url('register') ?>" class="read-link">Find Workers <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             <?php endforeach; ?>
         </div>
         <div class="text-center mt-4">
             <a class="cp-btn cp-btn-outline" href="<?= url('register') ?>">
                 <span class="btn-text">View All Services</span>
-                <span class="btn-icon"><i class="fa-regular fa-arrow-right"></i></span>
+                <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
             </a>
         </div>
     </div>
@@ -169,36 +218,36 @@
     <div class="container">
         <div class="section-heading text-center white-content" style="justify-items:center;">
             <h4 class="sub-title" style="justify-content:center;">Platform Features</h4>
-            <h2 class="section-title">High quality features for modern community task management</h2>
+            <h2 class="section-title">Everything you need to <span style="color:var(--cp-primary)">get tasks done</span></h2>
         </div>
         <div class="features-row">
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-regular fa-magnifying-glass"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
                 <h3>Smart Job Search</h3>
                 <p>Find the right tasks or workers quickly with powerful filters, categories and location-based matching across Banda zones.</p>
             </div>
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-regular fa-shield-check"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-shield-check"></i></div>
                 <h3>Verified Profiles</h3>
                 <p>Workers and clients build trust through community verification, ratings, detailed profiles and complete audit trails.</p>
             </div>
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-regular fa-message"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-message"></i></div>
                 <h3>In-App Chat</h3>
                 <p>Discuss task details, negotiate bids and coordinate logistics directly through the platform messaging system.</p>
             </div>
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-regular fa-star"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-star"></i></div>
                 <h3>Ratings & Reviews</h3>
                 <p>Community-driven quality assurance with published ratings, fraud alerts and transparent feedback for every completed task.</p>
             </div>
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-regular fa-bell"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-bell"></i></div>
                 <h3>Real-time Notifications</h3>
                 <p>Stay informed with instant alerts for job applications, hires, messages and community announcements.</p>
             </div>
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-regular fa-chart-line"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-chart-line"></i></div>
                 <h3>Community Oversight</h3>
                 <p>Admin oversight ensures fair practices, resolves disputes and maintains a trusted marketplace for everyone.</p>
             </div>
@@ -214,28 +263,115 @@
         </div>
         <div class="jobs-grid">
             <div>
-                <h3 class="mb-4" style="font-size:24px;"><i class="fa-regular fa-briefcase me-2" style="color:var(--cp-primary);"></i>Latest Jobs</h3>
+                <div class="jobs-panel-title">
+                    <span class="panel-icon"><i class="fa-solid fa-briefcase"></i></span>
+                    <h3>Latest Jobs</h3>
+                </div>
                 <?php foreach ($data['jobs'] as $job): ?>
                     <div class="job-item">
+                        <div class="job-icon"><i class="fa-solid fa-briefcase"></i></div>
                         <div class="job-info">
                             <strong><?= e($job['title']) ?></strong>
-                            <span><i class="fa-regular fa-location-dot me-1"></i><?= e($job['community'] ?? 'Banda') ?> · <?= e($job['category']) ?></span>
+                            <span><i class="fa-solid fa-location-dot"></i> <?= e($job['community'] ?? 'Banda') ?> · <?= e($job['category']) ?></span>
                         </div>
                         <div class="job-budget"><?= money($job['budget']) ?></div>
                     </div>
                 <?php endforeach; ?>
             </div>
             <div>
-                <h3 class="mb-4" style="font-size:24px;"><i class="fa-regular fa-users me-2" style="color:var(--cp-primary);"></i>Popular Workers</h3>
+                <div class="jobs-panel-title">
+                    <span class="panel-icon"><i class="fa-solid fa-users"></i></span>
+                    <h3>Popular Workers</h3>
+                </div>
                 <?php foreach ($data['workers'] as $worker): ?>
+                    <?php
+                        $parts = explode(' ', e($worker['name']));
+                        $initials = strtoupper(substr($parts[0] ?? '', 0, 1) . substr($parts[1] ?? '', 0, 1));
+                        $status = strtolower(e($worker['availability_status']));
+                        $rating = (float)$worker['rating'];
+                    ?>
                     <div class="worker-item">
+                        <div class="worker-avatar"><?= $initials ?></div>
                         <div class="worker-info">
                             <strong><?= e($worker['name']) ?></strong>
-                            <span><i class="fa-regular fa-location-dot me-1"></i><?= e($worker['community'] ?? 'Banda') ?> · <?= e($worker['availability_status']) ?></span>
+                            <span class="worker-status"><i class="fa-solid fa-circle <?= $status === 'available' ? '' : 'offline' ?>"></i><?= e($worker['availability_status']) ?> · <?= e($worker['community'] ?? 'Banda') ?></span>
                         </div>
-                        <div class="worker-rating"><i class="fa-solid fa-star"></i> <?= number_format((float)$worker['rating'], 1) ?></div>
+                        <?php if ($rating > 0): ?>
+                            <div class="worker-rating"><i class="fa-solid fa-star"></i> <?= number_format($rating, 1) ?></div>
+                        <?php else: ?>
+                            <div class="worker-rating new"><i class="fa-solid fa-plus"></i> New</div>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="announcements" class="section announcements-section">
+    <div class="container">
+        <div class="section-heading">
+            <h4 class="sub-title">Stay Informed</h4>
+            <h2 class="section-title">Community announcements <span style="color:var(--cp-primary)">&amp;</span> organisations</h2>
+            <p class="mt-3">Recent notices and the Banda organisations that advertise jobs through the system.</p>
+        </div>
+        <div class="announce-org-grid">
+            <div>
+                <div class="jobs-panel-title">
+                    <span class="panel-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                    <h3>Latest Announcements</h3>
+                </div>
+                <?php if ($data['announcements']): ?>
+                    <?php foreach ($data['announcements'] as $a): ?>
+                        <div class="announcement-item">
+                            <div class="announcement-icon"><i class="fa-regular fa-bell"></i></div>
+                            <div class="announcement-info">
+                                <strong><?= e($a['title']) ?></strong>
+                                <span><?= e($a['published_at'] ? date('M j, Y', strtotime($a['published_at'])) : '') ?></span>
+                                <p><?= e(mb_strimwidth($a['body'], 0, 110, '…')) ?></p>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="td-empty"><i class="bi bi-inbox"></i> No announcements yet.</p>
+                <?php endif; ?>
+            </div>
+            <div>
+                <div class="jobs-panel-title">
+                    <span class="panel-icon"><i class="fa-solid fa-building"></i></span>
+                    <h3>Organisations &amp; Locations</h3>
+                </div>
+                <?php if ($data['organizations']): ?>
+                    <?php foreach ($data['organizations'] as $o): ?>
+                        <div class="org-item">
+                            <div class="org-avatar"><?= e(strtoupper(substr($o['name'], 0, 1))) ?></div>
+                            <div class="org-info">
+                                <strong><?= e($o['name']) ?></strong>
+                                <span><i class="fa-solid fa-location-dot"></i> <?= e($o['location']) ?><?= $o['sector'] ? ' &middot; ' . e($o['sector']) : '' ?></span>
+                            </div>
+                            <div class="org-jobs"><?= (int)$o['jobs_count'] ?> jobs</div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="td-empty"><i class="bi bi-inbox"></i> No organisations yet.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section commission-section">
+    <div class="container">
+        <div class="commission-box">
+            <div class="commission-icon"><i class="fa-solid fa-percent"></i></div>
+            <div class="commission-text">
+                <h4 class="sub-title">Sustainable &amp; affordable</h4>
+                <h2 class="section-title">A small <?= e(config('app.commission_label')) ?> platform commission keeps it running</h2>
+                <p>When a client pays for a completed job, the system keeps a <?= e(config('app.commission_label')) ?> platform fee and the rest goes to the worker. This is far cheaper than a broker's cut, so the community task management system stays self-sustaining while keeping jobs affordable for households.</p>
+            </div>
+            <div class="commission-note">
+                <div><span>Platform keeps</span><strong><?= e(config('app.commission_label')) ?> per payment</strong></div>
+                <div><span>Charged only on</span><strong>Completed jobs</strong></div>
             </div>
         </div>
     </div>
@@ -246,7 +382,7 @@
         <div class="section-heading text-center" style="justify-items:center;">
             <h4 class="sub-title" style="justify-content:center;">How It Works</h4>
             <h2 class="section-title">Simple <span style="color:var(--cp-primary)">4-step</span> process</h2>
-            <p class="mt-2">From posting a task to getting it done — here's how Banda CTMS works.</p>
+            <p class="mt-2">From applying for a job to advertising one — here's how the Community Task Management System (CTMS) works.</p>
         </div>
         <div class="how-grid">
             <div class="how-card">
@@ -282,7 +418,7 @@
         <div class="section-heading text-center" style="justify-items:center;">
             <h4 class="sub-title" style="justify-content:center;">Testimonials</h4>
             <h2 class="section-title">What our <span style="color:var(--cp-primary)">community says</span></h2>
-            <p class="mt-2">Hear from the people who use Banda CTMS every day.</p>
+            <p class="mt-2">Hear from the people who use the Community Task Management System every day.</p>
         </div>
         <div class="row g-4">
             <?php $names = explode(' ', $t['name'] ?? 'U U'); $initials = strtoupper(substr($names[0]??'',0,1).substr($names[1]??'',0,1)); ?>
@@ -318,7 +454,7 @@
         <div class="section-heading text-center" style="justify-items:center;">
             <h4 class="sub-title" style="justify-content:center;">FAQ</h4>
             <h2 class="section-title">Frequently asked <span style="color:var(--cp-primary)">questions</span></h2>
-            <p class="mt-2">Quick answers to common questions about Banda CTMS.</p>
+            <p class="mt-2">Quick answers to common questions about the Community Task Management System.</p>
         </div>
         <div class="row justify-content-center">
             <div class="col-lg-8">

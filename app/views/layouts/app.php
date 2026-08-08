@@ -13,7 +13,7 @@
 <body class="app-layout">
 <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="<?= url('dashboard') ?>"><i class="bi bi-briefcase-fill text-success"></i> Banda CTMS</a>
+        <a class="navbar-brand fw-bold" href="<?= url('dashboard') ?>"><img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="nav-brand-img"></a>
         <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav me-auto">

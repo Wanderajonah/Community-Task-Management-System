@@ -1,5 +1,6 @@
 /* ============================================================
-   Banda CTMS - Task dialog (shared: app + admin layouts)
+   CTMS - Task dialog (shared: app + admin layouts)
+   Turing-style light-gray dialog (JOB DESCRIPTION layout)
    ============================================================ */
 
 .td-backbar {
@@ -16,33 +17,35 @@
 .task-dialog {
   max-width: 860px;
   margin: 0 auto;
-  background: #fff;
-  border: 1px solid #d8e3df;
-  border-radius: 20px;
+  background: #f0f0f0;
+  border: 1px solid #e3e3e3;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 12px 48px rgba(0, 50, 30, .12);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .09);
 }
 
-/* ---- hero ---- */
+/* ---- header (title + close, no banner) ---- */
 .td-hero {
-  background: linear-gradient(135deg, #65CB3B, #3da321);
-  color: #fff;
-  padding: 30px 34px;
+  position: relative;
+  padding: 28px 34px 6px;
+  background: transparent;
+  color: #111;
 }
+.td-hero > * { position: relative; z-index: 1; }
 .td-hero-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .td-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(255, 255, 255, .18);
-  border: 1px solid rgba(255, 255, 255, .3);
-  color: #fff;
+  background: #e2e2e2;
+  border: 1px solid transparent;
+  color: #333;
   font-size: 13px;
   font-weight: 600;
   padding: 6px 13px;
@@ -53,8 +56,8 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(0, 0, 0, .22);
-  color: #fff;
+  background: #e2e2e2;
+  color: #333;
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -71,43 +74,47 @@
   background: currentColor;
   opacity: .85;
 }
-.td-status-open::before { background: #d1fae5; }
-.td-status-completed::before { background: #a7f3d0; }
-.td-status-in_progress::before { background: #bfdbfe; }
-.td-status-assigned::before { background: #ddd6fe; }
-.td-status-pending_approval::before { background: #fde68a; }
-.td-status-cancelled::before, .td-status-rejected::before { background: #fecaca; }
-.td-status-archived::before { background: #cbd5e1; }
+.td-status-open::before { background: #16a34a; }
+.td-status-completed::before { background: #16a34a; }
+.td-status-in_progress::before { background: #2563eb; }
+.td-status-assigned::before { background: #7c3aed; }
+.td-status-pending_approval::before { background: #d97706; }
+.td-status-cancelled::before, .td-status-rejected::before { background: #dc2626; }
+.td-status-archived::before { background: #64748b; }
 .td-title {
-  color: #fff;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -.3px;
-  margin: 0 0 14px;
+  color: #111;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.2px;
+  margin: 0 0 12px;
   word-break: break-word;
 }
 .td-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 8px 22px;
   font-size: 13.5px;
-  color: rgba(255, 255, 255, .94);
+  color: #666;
 }
 .td-meta span { display: inline-flex; align-items: center; }
-.td-meta i { margin-right: 7px; font-size: 14px; opacity: .85; }
+.td-meta i { margin-right: 7px; font-size: 14px; opacity: .8; }
 
 /* ---- body ---- */
-.td-body { padding: 26px 34px 32px; }
+.td-body { padding: 16px 34px 34px; }
 .td-section-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 17px;
+  font-size: 12px;
   font-weight: 700;
-  color: #00652F;
-  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #111;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.td-description { font-size: 15px; color: #555; }
+.td-section-title i { display: none; }
+.td-description { font-size: 15px; color: #4a4a4a; }
 .td-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -115,24 +122,29 @@
   margin: 22px 0 6px;
 }
 .td-stat {
-  background: #f2f9f6;
-  border: 1px solid #d8e3df;
-  border-radius: 10px;
-  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 15px 16px;
+  transition: box-shadow .15s ease;
 }
+.td-stat:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, .07); }
 .td-stat span {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .5px;
-  color: #7a8f88;
+  color: #8a8a8a;
   margin-bottom: 4px;
 }
+.td-stat span i { color: #555; font-size: 13px; }
 .td-stat strong {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
-  color: #00652F;
+  color: #111;
   word-break: break-word;
 }
 .td-actions { margin-top: 20px; }
@@ -141,33 +153,70 @@
 /* ---- forms ---- */
 .td-form {
   display: grid;
-  gap: 12px;
-  background: #f2f9f6;
-  border: 1px solid #d8e3df;
-  border-radius: 12px;
-  padding: 18px;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  padding: 20px;
   margin-top: 24px;
 }
 .td-form h3 {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
-  color: #00652F;
+  color: #111;
   margin: 0 0 2px;
+}
+.td-form .form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3a3a3a;
+  margin-bottom: 6px;
 }
 .td-form .form-control,
 .td-form .form-select {
   border-radius: 10px;
-  border-color: #c4d4cf;
+  border-color: #d8d8d8;
   font-size: 14px;
   padding: 10px 14px;
+  background: #fff;
 }
 .td-form .form-control:focus,
 .td-form .form-select:focus {
-  border-color: #65CB3B;
-  box-shadow: 0 0 0 4px rgba(101, 203, 59, .18);
+  border-color: #111;
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, .08);
 }
-.td-form .btn { border-radius: 10px; font-weight: 600; font-size: 14px; padding: 10px 18px; }
+.td-form .form-text { font-size: 12px; color: #8a8a8a; margin-top: 4px; }
+.td-form .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 20px;
+  justify-self: start;
+}
+
+/* ---- dark CTAs inside the dialog (Turing style) ---- */
+.task-dialog .btn-success,
+.task-dialog .btn-primary,
+.task-dialog .td-btn-dark {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+.task-dialog .btn-success:hover,
+.task-dialog .btn-primary:hover,
+.task-dialog .td-btn-dark:hover {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+.task-dialog .btn-outline-primary,
+.task-dialog .btn-outline-secondary,
+.task-dialog .btn-outline-success,
+.task-dialog .btn-outline-danger {
+  background: #fff;
+}
+.task-dialog .btn-outline-primary { border-color: #111; color: #111; }
+.task-dialog .btn-outline-primary:hover { background: #111; color: #fff; }
 
 /* ---- applicants ---- */
 .td-applicants-title { margin-top: 28px; }
@@ -179,8 +228,8 @@
   height: 22px;
   padding: 0 7px;
   border-radius: 999px;
-  background: rgba(101, 203, 59, .16);
-  color: #2f7d1d;
+  background: #e2e2e2;
+  color: #333;
   font-size: 12px;
   font-weight: 700;
   vertical-align: 2px;
@@ -190,14 +239,14 @@
   display: flex;
   gap: 14px;
   padding: 18px 0;
-  border-bottom: 1px dashed #cfe0da;
+  border-bottom: 1px solid #e3e3e3;
 }
 .td-applicant:last-of-type { border-bottom: none; padding-bottom: 4px; }
 .td-avatar {
   flex: 0 0 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #65CB3B, #3da321);
+  background: #111;
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -212,38 +261,58 @@
   justify-content: space-between;
   gap: 10px;
 }
-.td-applicant-head strong { color: #00652F; font-size: 15.5px; }
+.td-applicant-head strong { color: #111; font-size: 15.5px; }
+.td-applicant-head-right { display: inline-flex; align-items: center; gap: 8px; }
+.td-app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.td-app-status.pending { background: #fdf3e3; color: #b45309; }
+.td-app-status.accepted { background: #e7f6ec; color: #15803d; }
+.td-app-status.rejected { background: #fdecec; color: #b91c1c; }
+.td-app-status.withdrawn { background: #eef1f4; color: #475569; }
+.td-app-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .td-bid {
-  background: rgba(101, 203, 59, .14);
-  color: #2f7d1d;
+  background: #e2e2e2;
+  color: #111;
   font-weight: 700;
   font-size: 13.5px;
   padding: 3px 11px;
   border-radius: 999px;
   white-space: nowrap;
 }
-.td-applicant-sub { font-size: 12.5px; color: #7a8f88; margin: 2px 0 8px; }
-.td-applicant p { font-size: 14px; color: #555; margin: 0 0 12px; }
+.td-applicant-sub { font-size: 12.5px; color: #8a8a8a; margin: 2px 0 8px; }
+.td-applicant p { font-size: 14px; color: #4a4a4a; margin: 0 0 12px; }
 .td-applicant .btn { border-radius: 9px; font-weight: 600; font-size: 13px; }
 .td-empty {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 18px;
+  gap: 10px;
+  padding: 22px;
   background: #fafafa;
-  border: 1px dashed #cfe0da;
-  border-radius: 10px;
-  color: #7a8f88;
+  border: 1px dashed #d9d9d9;
+  border-radius: 12px;
+  color: #8a8a8a;
   font-size: 14px;
 }
+.td-empty i { font-size: 18px; color: #b5b5b5; }
 
 /* ---- modal ---- */
-.task-dialog-modal .modal-dialog { max-width: 860px; }
+.task-dialog-modal .modal-dialog { max-width: 880px; margin: 24px auto; }
+.task-dialog-modal .modal-dialog-scrollable .modal-content { max-height: calc(100vh - 48px); }
 .task-dialog-modal .modal-content {
   border: none;
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 24px 80px rgba(0, 40, 20, .28);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
 }
 .task-dialog-modal .modal-header {
   position: absolute;
@@ -272,7 +341,7 @@
 .task-dialog-loading {
   padding: 60px;
   text-align: center;
-  color: #7a8f88;
+  color: #8a8a8a;
   font-size: 14px;
 }
 .task-dialog-alert {
@@ -281,10 +350,78 @@
   font-weight: 600;
 }
 
+.td-chip-jobtype {
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+}
+.td-org {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 18px;
+}
+.td-avatar-org {
+  flex-basis: 46px;
+  background: #111;
+  border-radius: 12px;
+}
+.td-org-name { font-weight: 700; color: #111; font-size: 15px; }
+.td-org-sub { font-size: 13px; color: #8a8a8a; }
+.td-requirements { margin-top: 18px; }
+.td-requirements h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 0 0 8px;
+}
+.td-requirements h4 i { color: #555; font-size: 14px; }
+.td-requirements p {
+  font-size: 14px;
+  color: #4a4a4a;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0;
+  min-height: 56px;
+}
+.td-applicant-docs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.td-applicant-docs .btn { border-radius: 9px; font-weight: 600; font-size: 12.5px; }
+.td-manager-response {
+  background: #f4f4f4;
+  border-left: 3px solid #111;
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  color: #3a3a3a;
+}
+.td-manager-response strong { color: #111; }
+.td-manager-response small { display: block; color: #94a3b8; font-size: 12px; margin-top: 2px; }
+.td-respond-form { display: flex; gap: 6px; flex: 1 1 260px; max-width: 380px; }
+.td-respond-form .form-control { border-radius: 9px; }
+.td-form input[type="file"] {
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px dashed #bbb;
+  background: #fafafa;
+}
+
 @media (max-width: 767px) {
-  .td-hero { padding: 24px 20px; }
-  .td-title { font-size: 24px; }
-  .td-body { padding: 20px; }
+  .td-hero { padding: 22px 20px 4px; }
+  .td-title { font-size: 22px; }
+  .td-body { padding: 14px 20px 24px; }
   .td-stats { grid-template-columns: 1fr; gap: 10px; }
   .td-backbar { max-width: 100%; }
 }

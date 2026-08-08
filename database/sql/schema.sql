@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS ctms_banda CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 USE ctms_banda;
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS audit_logs, notifications, messages, conversations, ratings, payments, applications, task_files, tasks, worker_skills, skills, worker_profiles, profiles, password_resets, newsletter_subscribers, testimonials, partners, cms_pages, events, announcements, categories, communities, users;
+DROP TABLE IF EXISTS audit_logs, notifications, messages, conversations, ratings, payments, applications, task_files, tasks, worker_skills, skills, worker_profiles, organizations, profiles, password_resets, newsletter_subscribers, testimonials, partners, cms_pages, events, announcements, categories, communities, users;
 SET FOREIGN_KEY_CHECKS=1;
 
 CREATE TABLE communities (
@@ -22,6 +22,8 @@ CREATE TABLE users (
   email VARCHAR(160) NOT NULL UNIQUE,
   phone VARCHAR(40) NOT NULL,
   password VARCHAR(255) NOT NULL,
+  google_id VARCHAR(255) NULL,
+  avatar VARCHAR(255) NULL,
   role ENUM('admin','client','worker') NOT NULL DEFAULT 'client',
   status ENUM('active','suspended','pending') NOT NULL DEFAULT 'active',
   email_verified_at TIMESTAMP NULL,
@@ -31,6 +33,7 @@ CREATE TABLE users (
   updated_at TIMESTAMP NULL,
   deleted_at TIMESTAMP NULL,
   CONSTRAINT fk_users_community FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE SET NULL,
+  UNIQUE KEY uq_users_google_id (google_id),
   INDEX idx_users_role_status (role,status),
   INDEX idx_users_community (community_id)
 ) ENGINE=InnoDB;
@@ -84,15 +87,39 @@ CREATE TABLE categories (
   INDEX idx_categories_status (status)
 ) ENGINE=InnoDB;
 
+-- Organisations advertising jobs in the community (e.g. NGOs, schools,
+-- churches, small businesses, landlord associations and government bodies)
+CREATE TABLE organizations (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(180) NOT NULL UNIQUE,
+  sector VARCHAR(120) NOT NULL DEFAULT 'Community',
+  location VARCHAR(255) NOT NULL DEFAULT 'Banda, Nakawa Division',
+  contact_person VARCHAR(160) NULL,
+  phone VARCHAR(40) NULL,
+  email VARCHAR(160) NULL,
+  website VARCHAR(255) NULL,
+  status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+  INDEX idx_organizations_status (status)
+) ENGINE=InnoDB;
+
 CREATE TABLE tasks (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   client_id BIGINT UNSIGNED NOT NULL,
   assigned_worker_id BIGINT UNSIGNED NULL,
   category_id BIGINT UNSIGNED NOT NULL,
   community_id BIGINT UNSIGNED NULL,
+  organization_id BIGINT UNSIGNED NULL,
   title VARCHAR(180) NOT NULL,
   description TEXT NOT NULL,
   budget DECIMAL(12,2) NOT NULL,
+  job_type ENUM('paid','volunteer') NOT NULL DEFAULT 'paid',
+  pay_rate DECIMAL(12,2) NULL,
+  pay_period ENUM('per_hour','per_day','per_week','per_month','per_square_metre','lump_sum','negotiable') NOT NULL DEFAULT 'lump_sum',
+  qualifications TEXT NULL,
+  required_skills TEXT NULL,
+  min_age TINYINT UNSIGNED NULL,
+  max_age TINYINT UNSIGNED NULL,
   currency CHAR(3) NOT NULL DEFAULT 'UGX',
   location VARCHAR(255) NOT NULL,
   latitude DECIMAL(10,7) NULL,
@@ -106,6 +133,7 @@ CREATE TABLE tasks (
   CONSTRAINT fk_tasks_worker FOREIGN KEY (assigned_worker_id) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_tasks_category FOREIGN KEY (category_id) REFERENCES categories(id),
   CONSTRAINT fk_tasks_community FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE SET NULL,
+  CONSTRAINT fk_tasks_organization FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE SET NULL,
   INDEX idx_tasks_search (status,category_id,community_id,due_at),
   INDEX idx_tasks_client (client_id),
   FULLTEXT KEY ft_tasks (title,description,location)
@@ -129,8 +157,12 @@ CREATE TABLE applications (
   task_id BIGINT UNSIGNED NOT NULL,
   worker_id BIGINT UNSIGNED NOT NULL,
   message TEXT NOT NULL,
+  cv_path VARCHAR(255) NULL,
+  letter_path VARCHAR(255) NULL,
   bid_amount DECIMAL(12,2) NOT NULL,
   status ENUM('pending','accepted','rejected','withdrawn') NOT NULL DEFAULT 'pending',
+  response TEXT NULL,
+  response_at TIMESTAMP NULL,
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
   CONSTRAINT fk_applications_task FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
   CONSTRAINT fk_applications_worker FOREIGN KEY (worker_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -240,6 +272,14 @@ CREATE TABLE cms_pages (
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL
 ) ENGINE=InnoDB;
 
+INSERT INTO cms_pages (slug, title, body, type, status, sort_order) VALUES
+('how-to-post-a-task', 'How do I post a task?', 'Register as a client, then click "Post a Task" from your dashboard. Add a clear title, category, budget and location so workers in your area can find you quickly.', 'faq', 'published', 1),
+('how-to-become-a-worker', 'How do I become a worker?', 'Create an account and choose "Become a Worker". Complete your profile with your skills, experience, availability and location, then start applying for tasks in your community.', 'faq', 'published', 2),
+('worker-verification', 'How are workers verified?', 'Workers build trust through community verification, ratings from completed tasks, detailed profiles and admin oversight. Verified profiles are clearly marked on the platform.', 'faq', 'published', 3),
+('platform-costs', 'What does it cost to use CTMS?', 'Posting tasks and applying for jobs is free. Any low-cost platform fees, where applicable, are clearly shown before you confirm a transaction.', 'faq', 'published', 4),
+('how-payments-work', 'How do payments work?', 'Agree on the budget with your worker, then pay only after the task is completed to your satisfaction. Reviews are recorded after every completed job to keep quality high.', 'faq', 'published', 5),
+('covered-areas', 'Which areas are covered?', 'The platform serves the Banda community in Nakawa Division and its surrounding zones, with hyper-local matching across nearby communities.', 'faq', 'published', 6);
+
 CREATE TABLE testimonials (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(140) NOT NULL,
@@ -248,6 +288,11 @@ CREATE TABLE testimonials (
   status VARCHAR(40) NOT NULL DEFAULT 'published',
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL
 ) ENGINE=InnoDB;
+
+INSERT INTO testimonials (name, role, quote, status) VALUES
+('Grace Nakato', 'Homeowner, Banda', 'I posted a plumbing job in the morning and had a verified worker at my door by afternoon. So convenient compared to asking around the neighbourhood.', 'published'),
+('David Okello', 'Landlord, Kireka', 'CTMS made managing repairs across my rental units much easier. Clear budgets, ratings and one place for everything.', 'published'),
+('Sarah Namuli', 'Worker', 'I found regular work through the platform and my clients can see my rating. It has changed how I market my skills.', 'published');
 
 CREATE TABLE partners (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

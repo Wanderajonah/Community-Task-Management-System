@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50">
-  <rect x="0" y="5" width="40" height="40" rx="8" fill="#65CB3B"/>
-  <rect x="4" y="9" width="32" height="32" rx="6" fill="#2E7D32"/>
-  <text x="12" y="33" font-family="Arial,sans-serif" font-weight="bold" font-size="22" fill="white">B</text>
-  <text x="50" y="33" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#2E7D32">Banda</text>
-  <text x="105" y="33" font-family="Arial,sans-serif" font-weight="300" font-size="14" fill="#666">CTMS</text>
-</svg>

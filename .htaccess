@@ -1,0 +1,22 @@
+# ----------------------------------------------------------------------
+# Banda CTMS - root protection (XAMPP / Apache 2.4)
+# The app is served from /public. This file keeps private folders and
+# dotfiles out of reach when the project lives inside htdocs.
+# ----------------------------------------------------------------------
+
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block direct access to private folders
+  RewriteRule ^(?:app|database|storage|vendor|mysql_data)(?:/|$) - [F,L]
+
+  # Block hidden/dot files (.env, .git, etc.)
+  RewriteRule ^\. - [F,L]
+</IfModule>
+
+<FilesMatch "^(\.env|\.env\.example|\.gitignore|composer\.json|composer\.lock)$">
+  Require all denied
+</FilesMatch>
