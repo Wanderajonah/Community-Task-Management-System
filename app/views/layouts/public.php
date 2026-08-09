@@ -44,10 +44,10 @@
                 <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="header-logo-img">
             </a>
             <nav class="header-nav" id="mobileNav">
-                <a href="#about">About</a>
+                <a href="<?= url('about') ?>">About</a>
                 <a href="#categories">Services</a>
                 <a href="#how">How It Works</a>
-                <a href="#jobs">Jobs</a>
+                <a href="<?= url('jobs') ?>">Jobs</a>
                 <a href="#contact">Contact</a>
                 <div class="nav-actions">
                     <a class="cp-btn cp-btn-sm cp-btn-outline" href="<?= url('login') ?>">Login</a>
@@ -97,10 +97,10 @@
             <div>
                 <h4>Quick Links</h4>
                 <ul class="footer-links">
-                    <li><a href="#about">About Us</a></li>
+                    <li><a href="<?= url('about') ?>">About Us</a></li>
                     <li><a href="#categories">Services</a></li>
                     <li><a href="#how">How It Works</a></li>
-                    <li><a href="#jobs">Latest Jobs</a></li>
+                    <li><a href="<?= url('jobs') ?>">Latest Jobs</a></li>
                     <li><a href="#faq">FAQs</a></li>
                 </ul>
             </div>

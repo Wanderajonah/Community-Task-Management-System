@@ -112,7 +112,21 @@ final class Task extends Model
         $this->query('INSERT INTO ratings (task_id,reviewer_id,reviewee_id,rating,review,status,created_at) VALUES (?,?,?,?,?,"published",NOW())', [
             $data['task_id'], $data['reviewer_id'], $data['reviewee_id'], $data['rating'], $data['review'],
         ]);
-        $this->query('UPDATE tasks SET status="completed", completed_at=NOW() WHERE id=?', [$data['task_id']]);
+    }
+
+    public function confirmWorker(int $taskId): void
+    {
+        $this->query('UPDATE tasks SET worker_completed_at=NOW(), status="in_progress", updated_at=NOW() WHERE id=? AND worker_completed_at IS NULL', [$taskId]);
+    }
+
+    public function confirmClient(int $taskId): void
+    {
+        $this->query('UPDATE tasks SET client_completed_at=NOW(), status="in_progress", updated_at=NOW() WHERE id=? AND client_completed_at IS NULL', [$taskId]);
+    }
+
+    public function completeTask(int $taskId): void
+    {
+        $this->query('UPDATE tasks SET status="completed", completed_at=NOW(), updated_at=NOW() WHERE id=?', [$taskId]);
     }
 
     public function organization(): array

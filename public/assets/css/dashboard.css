@@ -430,6 +430,7 @@
 [data-bs-theme="dark"] .dash-table tr:hover td { background: rgba(255, 255, 255, .03); }
 
 /* compact single-line job tables */
+.dash-panel-jobtable { margin-bottom: 18px; }
 .dash-table-jobs { width: 100%; min-width: 900px; }
 .dash-table-jobs th,
 .dash-table-jobs td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

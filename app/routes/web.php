@@ -6,6 +6,8 @@ $router = new Router();
 $router->get('/', [PublicController::class, 'home']);
 $router->post('/contact', [PublicController::class, 'contact']);
 $router->post('/newsletter', [PublicController::class, 'newsletter']);
+$router->get('/about', [PublicController::class, 'about']);
+$router->get('/jobs', [PublicController::class, 'jobs']);
 
 $router->get('/login', [AuthController::class, 'loginForm']);
 $router->post('/login', [AuthController::class, 'login']);
@@ -38,8 +40,10 @@ $router->post('/applications/action', [TaskController::class, 'applicationAction
 $router->post('/applications/respond', [TaskController::class, 'respond'], [AuthMiddleware::class]);
 $router->post('/ratings', [TaskController::class, 'rate'], [AuthMiddleware::class]);
 $router->post('/payments', [TaskController::class, 'fund'], [AuthMiddleware::class]);
-$router->post('/payments/release', [TaskController::class, 'release'], [AuthMiddleware::class]);
+$router->post('/tasks/complete', [TaskController::class, 'complete'], [AuthMiddleware::class]);
 $router->get('/wallet', [WalletController::class, 'index'], [AuthMiddleware::class]);
+$router->post('/wallet/deposit', [WalletController::class, 'deposit'], [AuthMiddleware::class]);
+$router->post('/wallet/withdraw', [WalletController::class, 'withdraw'], [AuthMiddleware::class]);
 
 $router->get('/chat', [ChatController::class, 'index'], [AuthMiddleware::class]);
 $router->post('/chat/send', [ChatController::class, 'send'], [AuthMiddleware::class]);

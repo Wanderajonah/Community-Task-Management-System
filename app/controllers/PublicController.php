@@ -8,6 +8,35 @@ final class PublicController extends Controller
         $this->view('public/home', ['title' => 'Banda Community Task Marketplace', 'data' => (new Platform())->landing()], 'public');
     }
 
+    public function about(): void
+    {
+        $this->view('public/about', ['title' => 'About Us · CTMS', 'data' => (new Platform())->landing()], 'public');
+    }
+
+    public function jobs(): void
+    {
+        $filters = ['status' => 'open'];
+        if ((int)Request::input('category') > 0) {
+            $filters['category_id'] = (int)Request::input('category');
+        }
+        $jobType = (string)Request::input('job_type');
+        if (in_array($jobType, ['paid', 'volunteer'], true)) {
+            $filters['job_type'] = $jobType;
+        }
+        if ($q = trim((string)Request::input('q'))) {
+            $filters['q'] = $q;
+        }
+        $jobs = (new Task())->listing($filters);
+        $this->view('public/jobs', [
+            'title' => 'Browse Jobs · CTMS',
+            'stats' => (new Platform())->stats(),
+            'categories' => (new Platform())->categories(),
+            'jobs' => $jobs,
+            'total' => count($jobs),
+            'filters' => $filters,
+        ], 'public');
+    }
+
     public function contact(): void
     {
         Csrf::verify();

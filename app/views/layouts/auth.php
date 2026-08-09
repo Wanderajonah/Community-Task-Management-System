@@ -10,6 +10,7 @@
 </head>
 <body class="app-layout">
 <div class="auth-shell">
+    <?php if (empty($hide_brand)): ?>
     <div class="auth-brand">
         <span class="auth-brand-mark"><i class="bi bi-briefcase-fill"></i></span>
         <div class="auth-brand-text">
@@ -17,6 +18,7 @@
             <small>Banda · Nakawa Division</small>
         </div>
     </div>
+    <?php endif; ?>
     <main class="auth-main">
         <?php if ($msg = Session::flash('success')): ?><div class="alert alert-success"><?= e($msg) ?></div><?php endif; ?>
         <?php if ($msg = Session::flash('info')): ?><div class="alert alert-info"><?= e($msg) ?></div><?php endif; ?>

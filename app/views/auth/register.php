@@ -34,7 +34,7 @@
     </aside>
 
     <main class="signup-form-panel">
-        <a class="signup-close" href="<?= url('login') ?>" title="Close"><i class="bi bi-x-lg"></i></a>
+        <a class="signup-close" href="<?= url('/') ?>" data-home="<?= url('/') ?>" title="Close"><i class="bi bi-x-lg"></i></a>
         <h1>Create an account</h1>
         <p class="signup-lede">Sign up free and get instant access to every job in Banda.</p>
 
@@ -50,7 +50,7 @@
                 <div class="col-12"><input class="form-control" name="name" placeholder="Full name" required></div>
                 <div class="col-md-6"><input class="form-control" type="email" name="email" placeholder="Email address" required></div>
                 <div class="col-md-6"><input class="form-control" name="phone" placeholder="Phone / WhatsApp" required></div>
-                <div class="col-12"><input class="form-control" type="password" name="password" placeholder="Password" required></div>
+                <div class="col-12"><div class="password-field"><input class="form-control" type="password" name="password" placeholder="Password" required autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div></div>
                 <div class="col-md-6"><select class="form-select" name="role" required>
                     <option value="">I am a…</option>
                     <option value="worker">Worker (looking for jobs)</option>

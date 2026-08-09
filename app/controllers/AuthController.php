@@ -18,7 +18,7 @@ final class AuthController extends Controller
         if (has_role(['admin'])) {
             redirect('admin');
         }
-        $this->view('auth/admin_login', ['title' => 'Admin Login'], 'auth');
+        $this->view('auth/admin_login', ['title' => 'Admin Login', 'hide_brand' => true], 'auth');
     }
 
     public function login(): void
@@ -33,6 +33,10 @@ final class AuthController extends Controller
             Session::flash('error', 'Invalid email or password.');
             redirect('login');
         }
+        if (in_array($user['role'], ['admin'], true)) {
+            Session::flash('error', 'Admin accounts must sign in from the admin login page.');
+            redirect('login');
+        }
         if ($user['status'] !== 'active') {
             Session::flash('error', 'Your account is not active.');
             redirect('login');
@@ -40,9 +44,6 @@ final class AuthController extends Controller
         Session::regenerate();
         Session::put('user', ['id' => (int)$user['id'], 'name' => $user['name'], 'email' => $user['email'], 'role' => $user['role']]);
         (new Platform())->audit((int)$user['id'], 'login', 'users', (int)$user['id']);
-        if (in_array($user['role'], ['admin'], true)) {
-            redirect('admin');
-        }
         redirect('dashboard');
     }
 

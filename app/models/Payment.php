@@ -83,4 +83,50 @@ final class Payment extends Model
             'total' => (float)$this->first('SELECT COALESCE(SUM(amount),0) total FROM payments WHERE payee_id=? AND status="completed"', [$userId])['total'],
         ];
     }
+
+    public function clientSummary(int $userId): array
+    {
+        $deposited = (float)$this->first('SELECT COALESCE(SUM(amount),0) total FROM wallet_deposits WHERE user_id=?', [$userId])['total'];
+        $escrow = (float)$this->first('SELECT COALESCE(SUM(amount),0) total FROM payments WHERE payer_id=? AND status="pending"', [$userId])['total'];
+        $released = (float)$this->first('SELECT COALESCE(SUM(amount),0) total FROM payments WHERE payer_id=? AND status="completed"', [$userId])['total'];
+        return [
+            'deposited' => $deposited,
+            'escrow' => $escrow,
+            'released' => $released,
+            'available' => $deposited - $escrow - $released,
+        ];
+    }
+
+    public function deposit(int $userId, float $amount, string $method, ?string $reference): void
+    {
+        $this->query('INSERT INTO wallet_deposits (user_id,amount,method,provider_reference,created_at) VALUES (?,?,?,?,NOW())', [
+            $userId, $amount, $method, $reference,
+        ]);
+    }
+
+    public function workerWithdraw(int $workerId, float $amount, string $method, string $account, ?string $reference): void
+    {
+        $this->query('INSERT INTO withdrawals (worker_id,amount,method,account,provider_reference,created_at) VALUES (?,?,?,?,?,NOW())', [
+            $workerId, $amount, $method, $account, $reference,
+        ]);
+        $this->query('UPDATE payments SET paid_out_at=NOW(), updated_at=NOW() WHERE payee_id=? AND status="completed" AND paid_out_at IS NULL', [$workerId]);
+    }
+
+    public function clientDeposits(int $userId): array
+    {
+        return $this->all('SELECT * FROM wallet_deposits WHERE user_id=? ORDER BY created_at DESC', [$userId]);
+    }
+
+    public function clientEscrow(int $userId): array
+    {
+        return $this->all('SELECT p.*,t.title task_title,w.name worker
+            FROM payments p JOIN tasks t ON t.id=p.task_id JOIN users w ON w.id=p.payee_id
+            WHERE p.payer_id=?
+            ORDER BY p.created_at DESC', [$userId]);
+    }
+
+    public function withdrawals(int $workerId): array
+    {
+        return $this->all('SELECT * FROM withdrawals WHERE worker_id=? ORDER BY created_at DESC', [$workerId]);
+    }
 }

@@ -168,12 +168,12 @@ $__clientView = auth()['id'] === (int)$task['client_id'];
         <?php endif; ?>
 
         <?php if ($payment && $task['assigned_worker_id']): ?>
-            <div class="td-escrow td-escrow-<?= e($payment['status']) ?>">
+                <div class="td-escrow td-escrow-<?= e($payment['status']) ?>">
                 <div class="td-escrow-head">
                     <span class="td-escrow-icon"><i class="bi <?= $payment['status'] === 'pending' ? 'bi-shield-lock' : 'bi-unlock' ?>"></i></span>
                     <div class="td-escrow-title">
                         <strong><?= $payment['status'] === 'pending' ? 'Escrow funded' : 'Escrow released' ?></strong>
-                        <small><?= $payment['status'] === 'pending' ? 'UGX ' . number_format((float)$payment['amount']) . ' is held safely until the work is done.' : 'Released to the worker · now awaiting payout.' ?></small>
+                        <small><?= $payment['status'] === 'pending' ? 'UGX ' . number_format((float)$payment['amount']) . ' is held safely. It releases automatically once both you and the ' . ($__clientView ? 'worker' : 'client') . ' confirm the job is complete.' : 'Released to the worker · now awaiting payout.' ?></small>
                     </div>
                     <span class="td-escrow-amount"><?= money($payment['amount']) ?></span>
                 </div>
@@ -183,16 +183,26 @@ $__clientView = auth()['id'] === (int)$task['client_id'];
                     <span>Worker receives</span><strong><?= money((float)$payment['amount'] - (float)$payment['platform_fee']) ?></strong>
                     <span>Method</span><strong><?= e(str_replace('_', ' ', $payment['method'])) ?></strong>
                 </div>
+                <?php if ($payment['status'] === 'pending'): ?>
+                    <div class="td-escrow-track">
+                        <div class="<?= $task['worker_completed_at'] ? 'done' : '' ?>"><i class="bi <?= $task['worker_completed_at'] ? 'bi-check-circle-fill' : 'bi-circle' ?>"></i> Worker marked the job complete</div>
+                        <div class="<?= $task['client_completed_at'] ? 'done' : '' ?>"><i class="bi <?= $task['client_completed_at'] ? 'bi-check-circle-fill' : 'bi-circle' ?>"></i> Client confirmed the work is done</div>
+                        <div class="td-escrow-track-note"><i class="bi bi-arrow-repeat"></i> Escrow releases automatically when both confirm</div>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
-        <?php if ($task['assigned_worker_id'] && $__clientView && $task['status'] !== 'completed'): ?>
+        <?php if ($task['assigned_worker_id'] && $__clientView): ?>
             <?php if (!$payment): ?>
                 <form class="td-form" method="post" action="<?= url('payments') ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
                     <h3><i class="bi bi-shield-lock"></i> Fund escrow <span class="td-chip td-chip-jobtype"><i class="bi bi-percent"></i> <?= e(config('app.commission_label')) ?> commission</span></h3>
-                    <p class="td-form-hint">Pay the agreed amount into escrow. The money is held safely until you release it to the worker on completion.</p>
+                    <p class="td-form-hint">Pay the agreed amount into escrow. The money is held safely and released automatically once both you and the worker confirm the job is complete.</p>
+                    <?php if ($walletAvailable !== null && $walletAvailable < (float)$task['budget']): ?>
+                        <p class="td-form-hint text-danger"><i class="bi bi-exclamation-triangle"></i> Your wallet balance is <?= money($walletAvailable) ?>. Top up in <a href="<?= url('wallet') ?>">My Wallet</a> to cover the <?= money($task['budget']) ?> escrow.</p>
+                    <?php endif; ?>
                     <div class="row g-3">
                         <div class="col-sm-4">
                             <label class="form-label">Amount (UGX)</label>
@@ -214,20 +224,46 @@ $__clientView = auth()['id'] === (int)$task['client_id'];
                     <button class="btn btn-success"><i class="bi bi-shield-check"></i> Fund escrow</button>
                 </form>
             <?php elseif ($payment['status'] === 'pending'): ?>
-                <form class="td-form" method="post" action="<?= url('payments/release') ?>">
+                <?php if ($task['client_completed_at']): ?>
+                    <div class="td-note td-note-waiting">
+                        <i class="bi bi-hourglass-split"></i>
+                        <div><strong>You have confirmed the work is done.</strong><br>Waiting for the worker to mark the job complete — the escrow releases automatically once both of you confirm.</div>
+                    </div>
+                <?php else: ?>
+                    <form class="td-form" method="post" action="<?= url('tasks/complete') ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
+                        <h3><i class="bi bi-unlock"></i> Confirm job complete</h3>
+                        <p class="td-form-hint">Confirm you are satisfied with the work. The escrow of <?= money($payment['amount']) ?> (<?= money($payment['platform_fee']) ?> <?= e(config('app.commission_label')) ?> commission) releases automatically once the worker also confirms completion.</p>
+                        <button class="btn btn-success"><i class="bi bi-check2-circle"></i> Confirm work done</button>
+                    </form>
+                <?php endif; ?>
+            <?php endif; ?>
+        <?php endif; ?>
+
+        <?php if ($payment && $payment['status'] === 'pending' && (int)$task['assigned_worker_id'] === (int)auth()['id']): ?>
+            <?php if ($task['worker_completed_at']): ?>
+                <div class="td-note td-note-waiting">
+                    <i class="bi bi-hourglass-split"></i>
+                    <div><strong>You have marked this job complete.</strong><br>Waiting for the client to confirm — the escrow releases automatically once both of you confirm.</div>
+                </div>
+            <?php else: ?>
+                <form class="td-form" method="post" action="<?= url('tasks/complete') ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
-                    <h3><i class="bi bi-unlock"></i> Release payment</h3>
-                    <p class="td-form-hint">Release <?= money($payment['amount']) ?> to the worker once the job is done to your satisfaction. <?= money($payment['platform_fee']) ?> (<?= e(config('app.commission_label')) ?>) stays with the platform as commission.</p>
-                    <button class="btn btn-success"><i class="bi bi-check2-circle"></i> Release <?= money($payment['amount']) ?></button>
+                    <h3><i class="bi bi-flag"></i> Mark job complete</h3>
+                    <p class="td-form-hint">Done with the work? Mark it complete. The escrow releases automatically once the client also confirms.</p>
+                    <button class="btn btn-success"><i class="bi bi-check2-circle"></i> I have completed the job</button>
                 </form>
             <?php endif; ?>
+        <?php endif; ?>
 
+        <?php if ($__clientView && (int)$task['assigned_worker_id'] > 0 && (!$payment || $payment['status'] === 'completed')): ?>
             <form class="td-form" method="post" action="<?= url('ratings') ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
                 <input type="hidden" name="reviewee_id" value="<?= e($task['assigned_worker_id']) ?>">
-                <h3><i class="bi bi-star"></i> Complete &amp; rate</h3>
+                <h3><i class="bi bi-star"></i> Rate the worker</h3>
                 <div class="row g-3">
                     <div class="col-sm-4">
                         <label class="form-label">Rating</label>

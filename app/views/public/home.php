@@ -51,35 +51,27 @@
                 </div>
             </div>
         </div>
-    </div>
-</section>
 
-<section class="section">
-    <div class="container">
-        <div class="stats-row">
-            <div class="stat-item">
-                <div class="stat-number"><?= e($stats['users']) ?>+</div>
-                <div class="stat-label">Registered Users</div>
+        <div class="hero-stats">
+            <div class="hero-stat-card">
+                <i class="bi bi-people"></i>
+                <div class="hs-number"><?= e($stats['users']) ?>+</div>
+                <div class="hs-label">Registered Users</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-number"><?= e($stats['workers']) ?>+</div>
-                <div class="stat-label">Available Workers</div>
+            <div class="hero-stat-card">
+                <i class="bi bi-person-check"></i>
+                <div class="hs-number"><?= e($stats['workers']) ?>+</div>
+                <div class="hs-label">Available Workers</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-number"><?= e($stats['completed']) ?>+</div>
-                <div class="stat-label">Completed Jobs</div>
+            <div class="hero-stat-card">
+                <i class="bi bi-check2-circle"></i>
+                <div class="hs-number"><?= e($stats['completed']) ?>+</div>
+                <div class="hs-label">Completed Jobs</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-number"><?= e($stats['communities']) ?></div>
-                <div class="stat-label">Communities</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number"><?= e($stats['organizations']) ?></div>
-                <div class="stat-label">Organisations</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number"><?= e($stats['announcements']) ?></div>
-                <div class="stat-label">Announcements</div>
+            <div class="hero-stat-card">
+                <i class="bi bi-geo-alt"></i>
+                <div class="hs-number"><?= e($stats['communities']) ?></div>
+                <div class="hs-label">Communities</div>
             </div>
         </div>
     </div>
@@ -182,6 +174,12 @@
                             <p>Matching within Banda zones</p>
                         </div>
                     </div>
+                </div>
+                <div class="about-more">
+                    <a class="cp-btn cp-btn-outline" href="<?= url('about') ?>">
+                        <span class="btn-text">View More About the System</span>
+                        <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -304,6 +302,12 @@
                     </div>
                 <?php endforeach; ?>
             </div>
+        </div>
+        <div class="jobs-more">
+            <a class="cp-btn" href="<?= url('jobs') ?>">
+                <span class="btn-text">View All Jobs</span>
+                <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
+            </a>
         </div>
     </div>
 </section>

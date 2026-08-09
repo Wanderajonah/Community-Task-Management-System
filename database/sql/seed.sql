@@ -9,6 +9,14 @@
 
 USE ctms_banda;
 
+-- Banda Parish zones (Nakawa Division) — the case-study community
+INSERT IGNORE INTO communities (id, name, division, status, created_at) VALUES
+(1, 'Banda Zone B1', 'Nakawa Division', 'active', NOW()),
+(2, 'Banda Zone B2', 'Nakawa Division', 'active', NOW()),
+(3, 'Banda Zone B3', 'Nakawa Division', 'active', NOW()),
+(4, 'Banda Zone B4', 'Nakawa Division', 'active', NOW()),
+(5, 'Banda Zone B5', 'Nakawa Division', 'active', NOW());
+
 -- Extra job categories common in the Banda informal labour market
 INSERT IGNORE INTO categories (id, name, icon, description, status, created_at) VALUES
 (7,  'Construction',        'bi-bricks',        'Building, loading and manual labour support', 'active', NOW()),
@@ -31,7 +39,7 @@ INSERT IGNORE INTO organizations (id, name, sector, location, contact_person, ph
 
 -- Job announcements posted on the Banda community notice board
 INSERT IGNORE INTO announcements (id, title, body, type, status, published_at, created_at) VALUES
-(1, 'New job: Boda delivery riders wanted (Banda Zone B3)', 'Banda Boda Stage needs 5 reliable riders for grocery and package deliveries across Banda, Ntinda and Kireka. Daily earnings average UGX 15,000 - 25,000. Must own or access a roadworthy motorcycle and hold a valid permit.', 'opportunity', 'published', NOW(), NOW()),
+(1, 'New job: Boda delivery riders wanted (Banda Zone B3)', 'Banda Boda Stage needs 5 reliable riders for grocery and package deliveries across Banda and Nakawa Division. Daily earnings average UGX 15,000 - 25,000. Must own or access a roadworthy motorcycle and hold a valid permit.', 'opportunity', 'published', NOW(), NOW()),
 (2, 'Holiday tutoring volunteers needed at St. Paul Banda Primary School', 'St. Paul Banda Church of Uganda invites job seekers with teaching skills to volunteer for holiday reading and numeracy classes for 60 pupils. Breakfast and lunch provided. A great chance for new graduates to gain experience and references.', 'training', 'published', NOW(), NOW()),
 (3, 'Reach Out Mbuya home-care assistants recruitment drive', 'Reach Out Mbuya is recruiting 10 community home-care assistants to support elderly and sick residents in Banda, Mbuya and Kinawataka. 6-month paid contract, UGX 280,000 per month, training provided before deployment.', 'announcement', 'published', NOW(), NOW()),
 (4, 'Banda Market weekly clean-up crews', 'The Banda Market Vendors Association contracts weekly clean-up crews every Wednesday and Saturday morning. Payment of UGX 8,000 per hour paid on the spot. Apply online with your CV or application letter.', 'opportunity', 'published', NOW(), NOW());
@@ -59,8 +67,8 @@ WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Home-care assistant (elderly 
 INSERT INTO tasks (client_id, category_id, community_id, organization_id, title, description,
   budget, job_type, pay_rate, pay_period, qualifications, required_skills, min_age, max_age,
   currency, location, latitude, longitude, due_at, status, approval_status, created_at)
-SELECT 5, 9, 1, 6, 'Boda delivery rider (Banda Zone B3)', 'Deliver groceries, documents and packages within Banda, Ntinda and Kireka. Own or have access to a roadworthy motorcycle. Riders keep 100% of delivery fees; the stage board deducts a small platform commission of 5% on completed deliveries.',
-  15000.00, 'paid', 15000.00, 'per_day', 'Valid riding permit and motorcycle with a valid permit. Good knowledge of Banda, Ntinda, Kireka and Nakawa routes. Trustworthy and sober. Age 18-40.',
+SELECT 5, 9, 1, 6, 'Boda delivery rider (Banda Zone B3)', 'Deliver groceries, documents and packages within Banda and Nakawa Division. Own or have access to a roadworthy motorcycle. Riders keep 100% of delivery fees; the stage board deducts a small platform commission of 5% on completed deliveries.',
+  15000.00, 'paid', 15000.00, 'per_day', 'Valid riding permit and motorcycle with a valid permit. Good knowledge of Banda and Nakawa Division routes. Trustworthy and sober. Age 18-40.',
   'Riding, navigation, punctuality', 18, 40, 'UGX', 'Banda Boda Stage, Banda Zone B3', 0.3342820, 32.6051270, DATE_ADD(NOW(), INTERVAL 7 DAY), 'open', 'approved', NOW()
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Boda delivery rider (Banda Zone B3)');
@@ -110,5 +118,5 @@ SELECT t.id, 6, 'I have 4 years of plumbing experience including tank installati
 FROM tasks t WHERE t.title='Plumber needed - burst pipe at Kyambogo Estates';
 
 INSERT IGNORE INTO applications (task_id, worker_id, message, cv_path, letter_path, bid_amount, status, response, response_at, created_at)
-SELECT t.id, 7, 'Kindly consider my application. I have a valid stage permit and know all Banda, Ntinda and Kireka routes. I own my motorcycle.', 'uploads/documents/anita-cv.pdf', 'uploads/documents/anita-application-letter.pdf', 13000.00, 'accepted', 'Welcome to the stage! Report at Banda Boda Stage, Zone B3, Monday 7:00am with your permit and two passport photos.', DATE_SUB(NOW(), INTERVAL 1 DAY), NOW()
+SELECT t.id, 7, 'Kindly consider my application. I have a valid stage permit and know all Banda and Nakawa Division routes. I own my motorcycle.', 'uploads/documents/anita-cv.pdf', 'uploads/documents/anita-application-letter.pdf', 13000.00, 'accepted', 'Welcome to the stage! Report at Banda Boda Stage, Zone B3, Monday 7:00am with your permit and two passport photos.', DATE_SUB(NOW(), INTERVAL 1 DAY), NOW()
 FROM tasks t WHERE t.title='Boda delivery rider (Banda Zone B3)';

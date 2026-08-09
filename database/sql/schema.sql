@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS ctms_banda CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 USE ctms_banda;
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS audit_logs, notifications, messages, conversations, ratings, payments, applications, task_files, tasks, worker_skills, skills, worker_profiles, organizations, profiles, password_resets, newsletter_subscribers, testimonials, partners, cms_pages, events, announcements, categories, communities, users;
+DROP TABLE IF EXISTS audit_logs, notifications, messages, conversations, ratings, withdrawals, wallet_deposits, payments, applications, task_files, tasks, worker_skills, skills, worker_profiles, organizations, profiles, password_resets, newsletter_subscribers, testimonials, partners, cms_pages, events, announcements, categories, communities, users;
 SET FOREIGN_KEY_CHECKS=1;
 
 CREATE TABLE communities (
@@ -128,6 +128,8 @@ CREATE TABLE tasks (
   status ENUM('pending_approval','open','assigned','in_progress','completed','cancelled','archived') NOT NULL DEFAULT 'open',
   approval_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved',
   completed_at TIMESTAMP NULL,
+  worker_completed_at TIMESTAMP NULL,
+  client_completed_at TIMESTAMP NULL,
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, deleted_at TIMESTAMP NULL,
   CONSTRAINT fk_tasks_client FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_tasks_worker FOREIGN KEY (assigned_worker_id) REFERENCES users(id) ON DELETE SET NULL,
@@ -187,6 +189,29 @@ CREATE TABLE payments (
   CONSTRAINT fk_payments_payer FOREIGN KEY (payer_id) REFERENCES users(id),
   CONSTRAINT fk_payments_payee FOREIGN KEY (payee_id) REFERENCES users(id),
   INDEX idx_payments_status (status,paid_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE wallet_deposits (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  method ENUM('mobile_money','bank','cash') NOT NULL DEFAULT 'mobile_money',
+  provider_reference VARCHAR(120) NULL,
+  created_at TIMESTAMP NULL,
+  CONSTRAINT fk_wallet_deposits_user FOREIGN KEY (user_id) REFERENCES users(id),
+  INDEX idx_wallet_deposits_user (user_id, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE withdrawals (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  method ENUM('mobile_money','bank','cash') NOT NULL DEFAULT 'mobile_money',
+  account VARCHAR(120) NOT NULL,
+  provider_reference VARCHAR(120) NULL,
+  created_at TIMESTAMP NULL,
+  CONSTRAINT fk_withdrawals_worker FOREIGN KEY (worker_id) REFERENCES users(id),
+  INDEX idx_withdrawals_worker (worker_id, created_at)
 ) ENGINE=InnoDB;
 
 CREATE TABLE ratings (

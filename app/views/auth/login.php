@@ -34,7 +34,7 @@
     </aside>
 
     <main class="signup-form-panel">
-        <a class="signup-close" href="<?= url('/') ?>" title="Close"><i class="bi bi-x-lg"></i></a>
+        <a class="signup-close" href="<?= url('/') ?>" data-home="<?= url('/') ?>" title="Close"><i class="bi bi-x-lg"></i></a>
         <h1>Welcome back</h1>
         <p class="signup-lede">Sign in to find jobs or post work in Banda.</p>
 
@@ -47,7 +47,7 @@
         <form method="post" action="<?= url('login') ?>" class="signup-form">
             <?= csrf_field() ?>
             <input class="form-control" type="email" name="email" placeholder="Email address" required autofocus>
-            <input class="form-control" type="password" name="password" placeholder="Password" required>
+            <div class="password-field"><input class="form-control" type="password" name="password" placeholder="Password" required autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
             <button class="btn signup-submit w-100">Sign in</button>
             <div class="signup-links">
                 <span><a href="<?= url('forgot-password') ?>">Forgot password?</a></span>

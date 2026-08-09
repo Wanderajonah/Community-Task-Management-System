@@ -20,6 +20,23 @@ $(function(){
     const form=this;
     Swal.fire({title:$(form).data('confirm'),icon:'warning',showCancelButton:true,confirmButtonColor:'#15803d'}).then(r=>{if(r.isConfirmed) form.submit();});
   });
+  $(document).on('click', '.signup-close', function(e){
+    e.preventDefault();
+    const fallback = $(this).data('home') || location.origin + '/';
+    const ref = document.referrer || '';
+    if (ref && ref.indexOf(location.origin) === 0 && ref !== location.href) {
+      history.back();
+    } else {
+      window.location.href = fallback;
+    }
+  });
+  $(document).on('click', '.password-toggle', function(){
+    const wrapper=$(this).closest('.password-field');
+    const input=wrapper.find('input[type=password], input[type=text]');
+    const showing=input.attr('type')==='text';
+    input.attr('type', showing?'password':'text');
+    $(this).find('i').attr('class', showing?'bi bi-eye':'bi bi-eye-slash');
+  });
   $('[data-theme-toggle]').on('click',function(){
     const html=document.documentElement;
     const next=html.getAttribute('data-bs-theme')==='dark'?'light':'dark';

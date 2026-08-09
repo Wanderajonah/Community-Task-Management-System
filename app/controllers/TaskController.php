@@ -144,11 +144,13 @@ final class TaskController extends Controller
             redirect('tasks');
         }
         $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
+        $payment = new Payment();
         $this->view('tasks/show', [
             'title' => $task['title'],
             'task' => $task,
             'applications' => (new Task())->applications((int)$task['id']),
-            'payment' => (new Payment())->forTask((int)$task['id']),
+            'payment' => $payment->forTask((int)$task['id']),
+            'walletAvailable' => auth()['role'] === 'client' ? $payment->clientSummary((int)auth()['id'])['available'] : null,
         ], $layout);
     }
 
@@ -205,15 +207,21 @@ final class TaskController extends Controller
 
     public function rate(): void
     {
-        (new Task())->rate([
-            'task_id' => (int)Request::input('task_id'),
+        $taskId = (int)Request::input('task_id');
+        $taskModel = new Task();
+        $taskModel->rate([
+            'task_id' => $taskId,
             'reviewer_id' => auth()['id'],
             'reviewee_id' => (int)Request::input('reviewee_id'),
             'rating' => (int)Request::input('rating'),
             'review' => (string)Request::input('review'),
         ]);
-        Session::flash('success', 'Review saved and task completed.');
-        redirect('tasks/show?id=' . (int)Request::input('task_id'));
+        $payment = (new Payment())->forTask($taskId);
+        if (!$payment) {
+            $taskModel->completeTask($taskId);
+        }
+        Session::flash('success', 'Review saved.');
+        redirect('tasks/show?id=' . $taskId);
     }
 
     public function fund(): void
@@ -230,6 +238,11 @@ final class TaskController extends Controller
             redirect('tasks/show?id=' . $taskId);
         }
         $payment = new Payment();
+        $wallet = $payment->clientSummary(auth()['id']);
+        if ($wallet['available'] < $amount) {
+            Session::flash('error', 'Insufficient wallet balance. You have ' . money(max(0, $wallet['available'])) . ' available to fund jobs — please deposit money into your wallet first.');
+            redirect('wallet');
+        }
         $payment->fund($taskId, auth()['id'], (int)$task['assigned_worker_id'], $amount, (string)Request::input('method', 'mobile_money'), (string)Request::input('provider_reference'));
         (new Platform())->audit(auth()['id'], 'fund', 'payments', $taskId);
         $fee = $payment->feeFor($amount);
@@ -237,12 +250,19 @@ final class TaskController extends Controller
         redirect('tasks/show?id=' . $taskId);
     }
 
-    public function release(): void
+    public function complete(): void
     {
         $taskId = (int)Request::input('task_id');
         $task = (new Task())->find($taskId);
-        if (!$task || auth()['id'] !== (int)$task['client_id']) {
-            Session::flash('error', 'You can only release escrow on a job you posted.');
+        if (!$task) {
+            Session::flash('error', 'Job not found.');
+            redirect('tasks');
+        }
+        $userId = (int)auth()['id'];
+        $isClient = $userId === (int)$task['client_id'];
+        $isWorker = $userId === (int)$task['assigned_worker_id'];
+        if (!$isClient && !$isWorker) {
+            Session::flash('error', 'You can only confirm completion on a job you are part of.');
             redirect('tasks/show?id=' . $taskId);
         }
         $payment = (new Payment())->forTask($taskId);
@@ -250,15 +270,36 @@ final class TaskController extends Controller
             Session::flash('error', 'There is no escrow to release for this job.');
             redirect('tasks/show?id=' . $taskId);
         }
-        (new Payment())->release((int)$payment['id']);
-        (new Platform())->audit(auth()['id'], 'release', 'payments', $taskId);
-        (new Notification())->create(
-            (int)$task['assigned_worker_id'],
-            'Payment released',
-            'Your payment of ' . money($payment['amount']) . ' for "' . $task['title'] . '" has been released by the client and is now awaiting payout.',
-            url('wallet')
-        );
-        Session::flash('success', 'Escrow released. ' . money((float)$payment['amount'] - (float)$payment['platform_fee']) . ' goes to the worker; the ' . config('app.commission_label') . ' commission is collected.');
+        $taskModel = new Task();
+        if ($isClient) {
+            if ($task['client_completed_at']) {
+                Session::flash('info', 'You have already confirmed completion.');
+                redirect('tasks/show?id=' . $taskId);
+            }
+            $taskModel->confirmClient($taskId);
+        } else {
+            if ($task['worker_completed_at']) {
+                Session::flash('info', 'You have already marked this job as complete.');
+                redirect('tasks/show?id=' . $taskId);
+            }
+            $taskModel->confirmWorker($taskId);
+        }
+        $task = $taskModel->find($taskId);
+        $bothConfirmed = $task['worker_completed_at'] && $task['client_completed_at'];
+        $otherId = $isClient ? (int)$task['assigned_worker_id'] : (int)$task['client_id'];
+        $notify = new Notification();
+        if ($bothConfirmed) {
+            (new Payment())->release((int)$payment['id']);
+            $taskModel->completeTask($taskId);
+            (new Platform())->audit($userId, 'complete', 'tasks', $taskId);
+            (new Platform())->audit($userId, 'release', 'payments', $taskId);
+            $notify->create($userId, 'Job completed', 'The job "' . $task['title'] . '" is complete. Both parties confirmed, so the escrow of ' . money($payment['amount']) . ' has been released.', url('tasks/show?id=' . $taskId));
+            $notify->create($otherId, 'Escrow released', 'Both you and the client confirmed completion of "' . $task['title'] . '". Your payment of ' . money((float)$payment['amount'] - (float)$payment['platform_fee']) . ' has been released and is ready to withdraw.', url('wallet'));
+            Session::flash('success', 'Both parties confirmed completion — the escrow has been released and the job is complete.');
+        } else {
+            $notify->create($otherId, 'Completion confirmed', '"' . $task['title'] . '" was marked complete by ' . ($isClient ? 'the client' : 'the worker') . '. The escrow will be released automatically once both parties confirm the job is done.', url('tasks/show?id=' . $taskId));
+            Session::flash('success', 'Completion confirmed. The escrow will be released automatically once the other party also confirms the job is done.');
+        }
         redirect('tasks/show?id=' . $taskId);
     }
 
