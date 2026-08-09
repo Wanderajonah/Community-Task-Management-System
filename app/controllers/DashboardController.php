@@ -279,6 +279,8 @@ final class DashboardController extends Controller
                 'categories' => $topCategories,
             ],
             'hired' => $hired,
+            'done' => $done,
+            'wallet' => (new Payment())->summary($userId),
             'profile' => $profile,
             'tasks' => $availableJobs,
             'applications' => $myApplications,

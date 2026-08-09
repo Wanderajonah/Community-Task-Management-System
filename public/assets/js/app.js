@@ -1,6 +1,17 @@
 $(function(){
   if ($.fn.DataTable) {
-    const dtBase = {pageLength:10, autoWidth:false, order:[]};
+    const dtBase = {
+      pageLength: 10,
+      autoWidth: false,
+      order: [],
+      language: {
+        info: 'Showing <strong>_START_–_END_</strong> of <strong>_TOTAL_</strong> entries',
+        infoEmpty: 'No entries to show',
+        infoFiltered: '(filtered from _MAX_ total)',
+        lengthMenu: 'Show _MENU_ per page',
+        paginate: { first: '«', previous: '‹', next: '›', last: '»' }
+      }
+    };
     $('.data-table').not('.dt-no-search').DataTable(dtBase);
     $('.data-table.dt-no-search').DataTable(Object.assign({}, dtBase, {searching:false}));
   }

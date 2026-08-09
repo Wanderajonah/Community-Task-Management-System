@@ -343,6 +343,8 @@
 .dash-task-body strong { display: block; color: var(--ctms-heading); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-task-body small { color: var(--ctms-muted); font-size: 12.5px; }
 .dash-task-body small i { color: var(--ctms-primary); margin-right: 3px; }
+.dash-task-body a { text-decoration: none; }
+.dash-task-body a:hover strong { color: var(--ctms-primary); }
 .dash-task-budget { font-weight: 700; color: var(--ctms-heading); font-size: 13.5px; white-space: nowrap; }
 
 /* status pill */
@@ -396,6 +398,25 @@
 .dash-rate-cell { background: var(--ctms-card); padding: 13px 20px; }
 .dash-rate-cell small { color: var(--ctms-muted); font-size: 12px; display: block; }
 .dash-rate-cell strong { color: var(--ctms-heading); font-size: 14.5px; }
+.dash-rate-row-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* wallet snapshot */
+.wallet-hero {
+  display: flex; align-items: center; gap: 14px;
+  padding-bottom: 16px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--ctms-border-soft);
+}
+.wallet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.wallet-col {
+  border: 1px solid var(--ctms-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.wallet-col small {
+  display: block; color: var(--ctms-muted); font-size: 11.5px;
+  text-transform: uppercase; letter-spacing: .4px; font-weight: 700; margin-bottom: 3px;
+}
+.wallet-col strong { color: var(--ctms-heading); font-size: 15px; }
 
 /* table */
 .dash-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -407,6 +428,19 @@
 .dash-table tr:last-child td { border-bottom: 0; }
 .dash-table tr:hover td { background: #f8fafc; }
 [data-bs-theme="dark"] .dash-table tr:hover td { background: rgba(255, 255, 255, .03); }
+
+/* compact single-line job tables */
+.dash-table-jobs { width: 100%; min-width: 900px; }
+.dash-table-jobs th,
+.dash-table-jobs td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-table-jobs .dash-col-title a { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-table-jobs .dash-col-title small { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-table-jobs .dash-col-cat { max-width: 150px; }
+.dash-table-jobs .dash-col-org { max-width: 160px; }
+.dash-table-jobs .dash-col-loc { max-width: 230px; }
+.dash-table-jobs .dash-col-loc i { color: var(--ctms-primary); margin-right: 3px; }
+.dash-table-jobs .dash-col-pay { max-width: 130px; }
+.dash-table-jobs .dash-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- jobs page (community jobs) ---------- */
 .dash-filter-panel { padding: 16px 20px; margin-bottom: 20px; }
@@ -746,105 +780,183 @@
   .dash-chip-meta { display: none; }
   .dash-profile-chip { padding: 5px; }
   .dash-chart-stats { gap: 18px; }
+  .dash-rate-row-4 { grid-template-columns: repeat(2, 1fr); }
+  .wallet-cols { grid-template-columns: 1fr; }
 }
 
-/* ---------- DataTables (on-brand) ---------- */
-.dash-shell .dataTables_wrapper > .row {
+/* ---------- DataTables (on-brand, DT2 dt-* classes) ---------- */
+.dash-shell .dt-container > .row {
   --bs-gutter-x: 0;
   margin: 0;
   align-items: center;
 }
-.dash-shell .dataTables_wrapper > .row > [class*="col-"] {
-  padding: 0;
-}
-.dash-shell .dataTables_wrapper .dataTables_length {
+.dash-shell .dt-container > .row > [class*="col-"] { padding: 0; }
+
+/* top bar: length + search */
+.dash-shell .dt-container .dt-length {
   display: flex;
   align-items: center;
-  padding: 14px 0;
+  padding: 14px 20px 8px;
 }
-.dash-shell .dataTables_wrapper .dataTables_length label {
+.dash-shell .dt-container .dt-length label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   color: var(--ctms-muted);
   font-size: 12.5px;
 }
-.dash-shell .dataTables_wrapper .dataTables_length select,
-.dash-shell .dataTables_wrapper .dataTables_filter input {
-  display: inline-block;
+.dash-shell .dt-container .dt-length select.form-select {
   width: auto;
-  padding: 4px 30px 4px 10px;
+  height: 34px;
+  padding: 0 30px 0 12px;
   font-size: 12.5px;
-  line-height: 1.5;
   border: 1px solid var(--ctms-border);
   border-radius: 8px;
   background-color: var(--ctms-card);
   color: var(--ctms-text);
 }
-.dash-shell .dataTables_wrapper .dataTables_length select:focus,
-.dash-shell .dataTables_wrapper .dataTables_filter input:focus {
+.dash-shell .dt-container .dt-length select.form-select:focus,
+.dash-shell .dt-container .dt-search input:focus {
   border-color: var(--ctms-primary);
   box-shadow: 0 0 0 4px var(--ctms-primary-soft);
   outline: none;
 }
-.dash-shell .dataTables_wrapper .dataTables_filter {
+.dash-shell .dt-container .dt-search {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding: 14px 0;
+  padding: 14px 20px 8px;
 }
-.dash-shell .dataTables_wrapper .dataTables_info,
-.dash-shell .dataTables_wrapper .dataTables_filter label {
+.dash-shell .dt-container .dt-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
   color: var(--ctms-muted);
   font-size: 12.5px;
 }
-.dash-shell .dataTables_wrapper .dataTables_filter label input { margin-left: 8px; }
+.dash-shell .dt-container .dt-search input {
+  width: 210px;
+  height: 34px;
+  font-size: 12.5px;
+  border: 1px solid var(--ctms-border);
+  border-radius: 8px;
+  background-color: var(--ctms-card);
+  color: var(--ctms-text);
+}
 
 /* footer: info + pagination */
-.dash-shell .dataTables_wrapper > .row:last-child .dataTables_info {
-  padding: 16px 0;
+.dash-shell .dt-container > .row:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--ctms-border-soft);
 }
-.dash-shell .dataTables_wrapper .dataTables_paginate {
+.dash-shell .dt-container .dt-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  color: var(--ctms-faint);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.dash-shell .dt-container .dt-info strong {
+  color: var(--ctms-heading);
+  font-weight: 700;
+}
+.dash-shell .dt-container .dt-paging {
   display: flex;
   justify-content: flex-end;
-  padding: 16px 0;
+  align-items: center;
+  padding: 0;
 }
-.dash-shell .dataTables_wrapper .dataTables_paginate .pagination {
+.dash-shell .dt-container .dt-paging .pagination {
   justify-content: flex-end;
-  gap: 4px;
+  gap: 7px;
   margin: 0;
   flex-wrap: wrap;
 }
-.dash-shell .dataTables_wrapper .dataTables_paginate .page-link {
-  min-width: 34px;
-  height: 34px;
+.dash-shell .dt-container .dt-paging .page-item { list-style: none; }
+.dash-shell .dt-container .dt-paging .page-link {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 9px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--ctms-border);
   background: var(--ctms-card);
   color: var(--ctms-text);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
-.dash-shell .dataTables_wrapper .dataTables_paginate .page-link:hover {
+.dash-shell .dt-container .dt-paging .page-link:hover {
   border-color: var(--ctms-primary);
   color: var(--ctms-primary);
   background: var(--ctms-primary-soft);
 }
-.dash-shell .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
+.dash-shell .dt-container .dt-paging a.page-link.first,
+.dash-shell .dt-container .dt-paging a.page-link.previous,
+.dash-shell .dt-container .dt-paging a.page-link.next,
+.dash-shell .dt-container .dt-paging a.page-link.last {
+  background: #f8fafc;
+}
+[data-bs-theme="dark"] .dash-shell .dt-container .dt-paging a.page-link.first,
+[data-bs-theme="dark"] .dash-shell .dt-container .dt-paging a.page-link.previous,
+[data-bs-theme="dark"] .dash-shell .dt-container .dt-paging a.page-link.next,
+[data-bs-theme="dark"] .dash-shell .dt-container .dt-paging a.page-link.last {
+  background: rgba(255, 255, 255, .04);
+}
+.dash-shell .dt-container .dt-paging .page-item.active .page-link {
   background: var(--ctms-primary);
   border-color: var(--ctms-primary);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(61, 163, 33, .3);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(61, 163, 33, .28);
 }
-.dash-shell .dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link {
-  background: var(--ctms-card);
+.dash-shell .dt-container .dt-paging .page-item.disabled .page-link,
+.dash-shell .dt-container .dt-paging .page-item.disabled .page-link:hover {
+  background: transparent;
   border-color: var(--ctms-border-soft);
   color: var(--ctms-faint);
-  opacity: .65;
+  opacity: .55;
   cursor: not-allowed;
+  box-shadow: none;
+}
+.dash-shell .dt-container .dt-paging .page-link.ellipsis,
+.dash-shell .dt-container .dt-paging .page-link.ellipsis:hover {
+  min-width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ctms-faint);
+  cursor: default;
+}
+@media (max-width: 575px) {
+  .dash-shell .dt-container > .row:last-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+  .dash-shell .dt-container .dt-info {
+    justify-content: center;
+    text-align: center;
+  }
+  .dash-shell .dt-container .dt-paging,
+  .dash-shell .dt-container .dt-paging .pagination {
+    justify-content: center;
+  }
 }

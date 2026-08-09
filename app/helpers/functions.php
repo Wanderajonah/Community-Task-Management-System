@@ -119,6 +119,30 @@ function job_type_label(string $type): string
     return $type === 'volunteer' ? 'Volunteer' : 'Paid job';
 }
 
+function job_pay_short(array $task): string
+{
+    $period = (string)($task['pay_period'] ?? '');
+    if (($task['job_type'] ?? '') === 'volunteer' || $period === 'volunteer') {
+        return 'Volunteer';
+    }
+    if ($period === 'negotiable') {
+        return 'Negotiable';
+    }
+    $rate = isset($task['pay_rate']) ? (float)$task['pay_rate'] : 0.0;
+    if ($rate <= 0) {
+        return ucfirst(str_replace('_', ' ', $period ?: 'lump_sum'));
+    }
+    $suffix = [
+        'per_hour' => '/hr',
+        'per_day' => '/day',
+        'per_week' => '/wk',
+        'per_month' => '/mo',
+        'per_square_metre' => '/m²',
+        'lump_sum' => '',
+    ];
+    return money($rate) . ($suffix[$period] ?? '');
+}
+
 function job_pay_text(array|float|null $payRateOrTask, string $payPeriod = ''): string
 {
     if (is_array($payRateOrTask)) {
