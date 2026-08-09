@@ -1,4 +1,4 @@
-# Banda Community Task Management System
+# Community Task Management System
 
 Production-ready PHP 8 MVC application for the Community-Based Task Management System described in the Group C report for Banda, Nakawa Division.
 
@@ -32,7 +32,13 @@ Production-ready PHP 8 MVC application for the Community-Based Task Management S
 SOURCE database/sql/schema.sql;
 ```
 
-The `seed.sql` file is intentionally empty; no mock or demo data is seeded. Register accounts through the app's public registration form.
+The `seed.sql` file seeds realistic Banda demo data (8 organisations, job announcements, paid and volunteer job adverts, applications with CV/letter references) and is idempotent. It is safe to run more than once:
+
+```sql
+SOURCE database/sql/seed.sql;
+```
+
+Register additional accounts through the app's public registration form.
 
 3. Configure environment variables in Apache, system environment, or update `app/config/database.php`.
 4. Install optional production libraries:
@@ -56,7 +62,28 @@ http://localhost/groupc/public
 
 ## Registration
 
-No accounts are pre-seeded. Use the app's registration form to create your first account.
+Demo users are seeded with unknown passwords; reset them in the admin panel or create new accounts through the app's registration form.
+
+### Sign in with Google
+
+The app supports Sign in with Google (OAuth 2.0). To enable it:
+
+1. Create an OAuth 2.0 Client ID at https://console.cloud.google.com/apis/credentials (type *Web application*).
+2. Add `https://your-domain/auth/google/callback` (and `http://localhost:8080/auth/google/callback` for local testing) to the **Authorised redirect URIs**.
+3. Set these environment variables for the web server:
+
+```bash
+GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxxx
+```
+
+4. Run the migration to add the `google_id` and `avatar` columns:
+
+```sql
+SOURCE database/sql/migration_v3.sql;
+```
+
+First-time Google users are asked to pick an account type (worker/client) and phone number before the account is created. Existing accounts with the same email are linked automatically.
 
 ## Folder Structure
 
@@ -68,7 +95,7 @@ No accounts are pre-seeded. Use the app's registration form to create your first
 - `app/middleware`: authentication and authorization middleware.
 - `app/routes`: route definitions.
 - `public`: front controller and browser assets.
-- `database/sql`: schema only. `seed.sql` is kept empty.
+- `database/sql`: schema, migration and seed files. `schema.sql` is the canonical schema, `migration_v2.sql` adds the CTMS report fields (organisations, job advert fields, applications documents), and `seed.sql` is idempotent Banda demo data.
 - `storage/logs`: application error logs.
 - `storage/uploads`: secure uploaded files.
 

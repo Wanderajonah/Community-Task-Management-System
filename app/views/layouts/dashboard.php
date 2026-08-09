@@ -15,7 +15,7 @@ function dash_active(string $prefix, string $current): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title ?? 'Dashboard') ?> · Banda CTMS</title>
+    <title><?= e($title ?? 'Dashboard') ?> · Community Task Management System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/2.0.8/css/dataTables.bootstrap5.css" rel="stylesheet">
@@ -28,8 +28,7 @@ function dash_active(string $prefix, string $current): string
 
     <aside class="dash-sidebar" id="dashSidebar">
         <div class="dash-brand">
-            <span class="dash-brand-mark"><i class="bi bi-briefcase-fill"></i></span>
-            <span class="dash-brand-text">Banda<em>CTMS</em></span>
+            <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="dash-brand-img">
             <button type="button" class="dash-close" data-sidebar-close aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
         </div>
 
@@ -43,6 +42,7 @@ function dash_active(string $prefix, string $current): string
             <div class="dash-menu-label">Account</div>
             <a class="dash-link<?= dash_active('/profile', $__current) ?>" href="<?= url('profile') ?>"><i class="bi bi-person"></i><span>My Profile</span></a>
             <?php if ($__user['role'] === 'worker'): ?>
+                <a class="dash-link<?= dash_active('/wallet', $__current) ?>" href="<?= url('wallet') ?>"><i class="bi bi-wallet2"></i><span>My Wallet</span></a>
                 <a class="dash-link" href="<?= url('profile') ?>#worker"><i class="bi bi-patch-check"></i><span>Availability</span></a>
             <?php endif; ?>
         </nav>

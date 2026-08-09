@@ -5,21 +5,25 @@ final class Task extends Model
 {
     public function listing(array $filters = []): array
     {
-        $sql = 'SELECT t.*,c.name category,c.icon,u.name client,cm.name community,
+        $sql = 'SELECT t.*,c.name category,c.icon,u.name client,cm.name community,o.name organization,o.location organization_location,o.sector organization_sector,
                 (SELECT COUNT(*) FROM applications a WHERE a.task_id=t.id) applications_count
                 FROM tasks t JOIN categories c ON c.id=t.category_id JOIN users u ON u.id=t.client_id
-                LEFT JOIN communities cm ON cm.id=t.community_id WHERE t.deleted_at IS NULL';
+                LEFT JOIN communities cm ON cm.id=t.community_id LEFT JOIN organizations o ON o.id=t.organization_id
+                WHERE t.deleted_at IS NULL';
         $params = [];
-        foreach (['status' => 't.status', 'category_id' => 't.category_id', 'client_id' => 't.client_id', 'assigned_worker_id' => 't.assigned_worker_id'] as $key => $column) {
+        foreach (['status' => 't.status', 'category_id' => 't.category_id', 'client_id' => 't.client_id', 'assigned_worker_id' => 't.assigned_worker_id', 'job_type' => 't.job_type', 'organization_id' => 't.organization_id'] as $key => $column) {
             if (!empty($filters[$key])) {
                 $sql .= " AND {$column}=?";
                 $params[] = $filters[$key];
             }
         }
         if (!empty($filters['q'])) {
-            $sql .= ' AND (t.title LIKE ? OR t.description LIKE ? OR t.location LIKE ?)';
+            $sql .= ' AND (t.title LIKE ? OR t.description LIKE ? OR t.location LIKE ? OR t.required_skills LIKE ? OR t.qualifications LIKE ?)';
             $term = '%' . $filters['q'] . '%';
-            array_push($params, $term, $term, $term);
+            array_push($params, $term, $term, $term, $term, $term);
+        }
+        if (empty($filters['include_pending'])) {
+            $sql .= " AND t.approval_status='approved'";
         }
         $sql .= ' ORDER BY t.created_at DESC LIMIT 200';
         return $this->all($sql, $params);
@@ -27,36 +31,65 @@ final class Task extends Model
 
     public function find(int $id): ?array
     {
-        return $this->first('SELECT t.*,c.name category,u.name client,u.phone client_phone,cm.name community
-            FROM tasks t JOIN categories c ON c.id=t.category_id JOIN users u ON u.id=t.client_id LEFT JOIN communities cm ON cm.id=t.community_id
+        return $this->first('SELECT t.*,c.name category,u.name client,u.phone client_phone,cm.name community,o.name organization,o.location organization_location,o.sector organization_sector,o.contact_person organization_contact,o.phone organization_phone
+            FROM tasks t JOIN categories c ON c.id=t.category_id JOIN users u ON u.id=t.client_id
+            LEFT JOIN communities cm ON cm.id=t.community_id LEFT JOIN organizations o ON o.id=t.organization_id
             WHERE t.id=? AND t.deleted_at IS NULL', [$id]);
+    }
+
+    public function featured(): ?array
+    {
+        return $this->first('SELECT t.*,c.name category,cm.name community
+            FROM tasks t JOIN categories c ON c.id=t.category_id
+            LEFT JOIN communities cm ON cm.id=t.community_id
+            WHERE t.status="open" AND t.approval_status="approved" AND t.deleted_at IS NULL
+            ORDER BY t.created_at DESC LIMIT 1');
     }
 
     public function create(array $data): int
     {
-        $this->query('INSERT INTO tasks (client_id,category_id,community_id,title,description,budget,currency,location,latitude,longitude,due_at,status,approval_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())', [
-            $data['client_id'], $data['category_id'], $data['community_id'] ?? null, $data['title'], $data['description'],
-            $data['budget'], 'UGX', $data['location'], $data['latitude'] ?? null, $data['longitude'] ?? null, $data['due_at'], 'open', 'approved',
+        $this->query('INSERT INTO tasks (client_id,category_id,community_id,organization_id,title,description,budget,job_type,pay_rate,pay_period,qualifications,required_skills,min_age,max_age,currency,location,latitude,longitude,due_at,status,approval_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())', [
+            $data['client_id'], $data['category_id'], $data['community_id'] ?? null, $data['organization_id'] ?? null, $data['title'], $data['description'],
+            $data['budget'], $data['job_type'] ?? 'paid', $data['pay_rate'] ?? ($data['budget'] ?? 0), $data['pay_period'] ?? 'lump_sum',
+            $data['qualifications'] ?? null, $data['required_skills'] ?? null, $data['min_age'] ?? null, $data['max_age'] ?? null,
+            'UGX', $data['location'], $data['latitude'] ?? null, $data['longitude'] ?? null, $data['due_at'], $data['status'] ?? 'pending_approval', $data['approval_status'] ?? 'pending',
         ]);
         return (int)$this->db->lastInsertId();
     }
 
+    public function approve(int $id, string $action): void
+    {
+        if ($action === 'approve') {
+            $this->query('UPDATE tasks SET status="open", approval_status="approved", updated_at=NOW() WHERE id=?', [$id]);
+            return;
+        }
+        $this->query('UPDATE tasks SET status="cancelled", approval_status="rejected", updated_at=NOW() WHERE id=?', [$id]);
+    }
+
     public function update(int $id, array $data): void
     {
-        $this->query('UPDATE tasks SET category_id=?,community_id=?,title=?,description=?,budget=?,location=?,latitude=?,longitude=?,due_at=?,status=?,updated_at=NOW() WHERE id=?', [
-            $data['category_id'], $data['community_id'] ?: null, $data['title'], $data['description'], $data['budget'], $data['location'], $data['latitude'] ?: null, $data['longitude'] ?: null, $data['due_at'], $data['status'], $id,
+        $this->query('UPDATE tasks SET category_id=?,community_id=?,organization_id=?,title=?,description=?,budget=?,job_type=?,pay_rate=?,pay_period=?,qualifications=?,required_skills=?,min_age=?,max_age=?,location=?,latitude=?,longitude=?,due_at=?,status=?,updated_at=NOW() WHERE id=?', [
+            $data['category_id'], $data['community_id'] ?: null, $data['organization_id'] ?: null, $data['title'], $data['description'], $data['budget'],
+            $data['job_type'] ?? 'paid', $data['pay_rate'] ?? null, $data['pay_period'] ?? 'lump_sum',
+            $data['qualifications'] ?? null, $data['required_skills'] ?? null, $data['min_age'] ?: null, $data['max_age'] ?: null,
+            $data['location'], $data['latitude'] ?: null, $data['longitude'] ?: null, $data['due_at'], $data['status'], $id,
         ]);
     }
 
-    public function apply(int $taskId, int $workerId, string $message, float $bid): void
+    public function apply(int $taskId, int $workerId, string $message, float $bid, ?string $cvPath = null, ?string $letterPath = null): void
     {
-        $this->query('INSERT INTO applications (task_id,worker_id,message,bid_amount,status,created_at) VALUES (?,?,?,?, "pending", NOW())
-            ON DUPLICATE KEY UPDATE message=VALUES(message), bid_amount=VALUES(bid_amount), status="pending", updated_at=NOW()', [$taskId, $workerId, $message, $bid]);
+        $this->query('INSERT INTO applications (task_id,worker_id,message,cv_path,letter_path,bid_amount,status,created_at) VALUES (?,?,?,?,?,?, "pending", NOW())
+            ON DUPLICATE KEY UPDATE message=VALUES(message), cv_path=COALESCE(VALUES(cv_path),cv_path), letter_path=COALESCE(VALUES(letter_path),letter_path), bid_amount=VALUES(bid_amount), status="pending", updated_at=NOW()', [$taskId, $workerId, $message, $cvPath, $letterPath, $bid]);
+    }
+
+    public function respond(int $applicationId, string $response): void
+    {
+        $this->query('UPDATE applications SET response=?, response_at=NOW(), updated_at=NOW() WHERE id=?', [$response, $applicationId]);
     }
 
     public function applications(int $taskId): array
     {
-        return $this->all('SELECT a.*,u.name worker,u.phone,wp.verification_status,COALESCE(AVG(r.rating),0) rating
+        return $this->all('SELECT a.*,u.name worker,u.phone,u.email,wp.verification_status,COALESCE(AVG(r.rating),0) rating
             FROM applications a JOIN users u ON u.id=a.worker_id LEFT JOIN worker_profiles wp ON wp.user_id=u.id LEFT JOIN ratings r ON r.reviewee_id=u.id
             WHERE a.task_id=? GROUP BY a.id ORDER BY a.created_at DESC', [$taskId]);
     }
@@ -82,11 +115,8 @@ final class Task extends Model
         $this->query('UPDATE tasks SET status="completed", completed_at=NOW() WHERE id=?', [$data['task_id']]);
     }
 
-    public function recordPayment(array $data): void
+    public function organization(): array
     {
-        $fee = round(((float)$data['amount']) * 0.02, 2);
-        $this->query('INSERT INTO payments (task_id,payer_id,payee_id,amount,platform_fee,method,provider_reference,status,paid_at,created_at) VALUES (?,?,?,?,?,?,?,"completed",NOW(),NOW())', [
-            $data['task_id'], $data['payer_id'], $data['payee_id'], $data['amount'], $fee, $data['method'], $data['provider_reference'],
-        ]);
+        return $this->all('SELECT * FROM organizations WHERE status="active" ORDER BY name');
     }
 }

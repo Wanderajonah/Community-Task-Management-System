@@ -17,9 +17,31 @@ function e(mixed $value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
+function base_url(): string
+{
+    static $base = null;
+    if ($base !== null) {
+        return $base;
+    }
+    $configured = config('app.url');
+    $host = $configured ? (parse_url($configured, PHP_URL_HOST) ?: '') : '';
+    $explicit = $host && !in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+    if ($explicit) {
+        $base = rtrim($configured, '/');
+        return $base;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ($_SERVER['SERVER_PORT'] ?? '') === '443';
+    $scheme = $https ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $dir = rtrim((string)dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/');
+    $base = $scheme . '://' . $host . $dir;
+    return $base;
+}
+
 function url(string $path = ''): string
 {
-    return rtrim(config('app.url'), '/') . '/' . ltrim($path, '/');
+    return base_url() . '/' . ltrim($path, '/');
 }
 
 function redirect(string $path): never
@@ -30,7 +52,13 @@ function redirect(string $path): never
 
 function asset(string $path): string
 {
-    return url('assets/' . ltrim($path, '/'));
+    $clean = ltrim($path, '/');
+    $version = '';
+    $file = BASE_PATH . '/public/assets/' . $clean;
+    if (is_file($file)) {
+        $version = '?v=' . (string)filemtime($file);
+    }
+    return url('assets/' . $clean) . $version;
 }
 
 function csrf_field(): string
@@ -58,6 +86,65 @@ function has_role(string|array $roles): bool
 function money(mixed $amount): string
 {
     return 'UGX ' . number_format((float)$amount, 0);
+}
+
+function time_ago(string $datetime): string
+{
+    $diff = time() - strtotime($datetime);
+    if ($diff < 3600) {
+        return max(1, (int)floor($diff / 60)) . 'm ago';
+    }
+    if ($diff < 86400) {
+        return (int)floor($diff / 3600) . 'h ago';
+    }
+    return (int)floor($diff / 86400) . 'd ago';
+}
+
+function pay_period_label(string $period): string
+{
+    $map = [
+        'per_hour' => 'per hour',
+        'per_day' => 'per day',
+        'per_week' => 'per week',
+        'per_month' => 'per month',
+        'per_square_metre' => 'per square metre',
+        'lump_sum' => 'one-off payment',
+        'negotiable' => 'negotiable',
+    ];
+    return $map[$period] ?? str_replace('_', ' ', $period);
+}
+
+function job_type_label(string $type): string
+{
+    return $type === 'volunteer' ? 'Volunteer' : 'Paid job';
+}
+
+function job_pay_text(array|float|null $payRateOrTask, string $payPeriod = ''): string
+{
+    if (is_array($payRateOrTask)) {
+        $task = $payRateOrTask;
+        $payRate = isset($task['pay_rate']) ? (float)$task['pay_rate'] : null;
+        $payPeriod = (string)($task['pay_period'] ?? '');
+        $jobType = (string)($task['job_type'] ?? 'paid');
+    } else {
+        $payRate = $payRateOrTask;
+        $jobType = 'paid';
+    }
+    if ($jobType === 'volunteer' || $payPeriod === 'volunteer') {
+        return 'Volunteer';
+    }
+    if ($payPeriod === 'negotiable') {
+        return 'Negotiable';
+    }
+    if ($payRate === null || $payRate <= 0) {
+        return pay_period_label($payPeriod);
+    }
+    return money($payRate) . ' ' . pay_period_label($payPeriod);
+}
+
+function upload_url(string $path): string
+{
+    return base_url() . '/' . ltrim($path, '/');
 }
 
 function initials(string $name): string

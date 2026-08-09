@@ -4,6 +4,14 @@ declare(strict_types=1);
 define('BASE_PATH', dirname(__DIR__));
 define('APP_PATH', BASE_PATH . '/app');
 
+if (PHP_SAPI === 'cli-server') {
+    $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $file = realpath(__DIR__ . $uri);
+    if ($file !== false && is_file($file)) {
+        return false;
+    }
+}
+
 require APP_PATH . '/helpers/functions.php';
 
 if (is_file(BASE_PATH . '/vendor/autoload.php')) {

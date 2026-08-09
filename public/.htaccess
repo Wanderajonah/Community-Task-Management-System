@@ -1,9 +1,19 @@
+# ----------------------------------------------------------------------
+# Banda CTMS - front controller rewrite (XAMPP / Apache 2.4)
+# Serves static files directly and routes everything else to index.php.
+# ----------------------------------------------------------------------
+
+DirectoryIndex index.php
+
 RewriteEngine On
+
+# Existing files/folders are served as-is
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
 
 Options -Indexes
-<FilesMatch "\.(env|sql|log)$">
+
+<FilesMatch "\.(env|sql|log|ini|md)$">
   Require all denied
 </FilesMatch>

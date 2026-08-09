@@ -15,6 +15,9 @@ final class Database
         $dsn = $socket
             ? "mysql:unix_socket={$socket};dbname={$db['database']};charset={$db['charset']}"
             : "mysql:host={$db['host']};port={$db['port']};dbname={$db['database']};charset={$db['charset']}";
+        if ($socket && DIRECTORY_SEPARATOR === '\\') {
+            $dsn = "mysql:host={$db['host']};port={$db['port']};dbname={$db['database']};charset={$db['charset']}";
+        }
         self::$pdo = new PDO($dsn, $db['username'], $db['password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

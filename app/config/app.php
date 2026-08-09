@@ -1,9 +1,16 @@
 <?php
 return [
-    'name' => 'Banda CTMS',
-    'url' => getenv('APP_URL') ?: 'http://localhost:8000',
+    'name' => 'Community Task Management System',
+    'short_name' => 'CTMS',
+    'url' => getenv('APP_URL') ?: 'http://localhost/groupc/public',
     'env' => getenv('APP_ENV') ?: 'production',
     'timezone' => 'Africa/Kampala',
-    'mail_from' => getenv('MAIL_FROM') ?: 'no-reply@bandactms.local',
-    'maps_provider' => getenv('MAPS_PROVIDER') ?: 'leaflet',
+    'mail_from' => 'no-reply@bandactms.local',
+    'maps_provider' => 'leaflet',
+    'commission_rate' => 0.05,
+    'commission_label' => '5%',
+    'google' => [
+        'client_id' => getenv('GOOGLE_CLIENT_ID') ?: '',
+        'client_secret' => getenv('GOOGLE_CLIENT_SECRET') ?: '',
+    ],
 ];
