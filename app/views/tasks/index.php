@@ -51,9 +51,9 @@
         </div>
     <?php else: ?>
         <div class="table-responsive">
-            <table class="table dash-table data-table dt-no-search align-middle">
+            <table class="table dash-table dash-table-jobs data-table dt-no-search align-middle">
                 <thead>
-                    <tr><th>Job</th><th>Category</th><th>Organisation</th><th>Location</th><th>Pay</th><th>Status</th><th>Applications</th><th></th></tr>
+                    <tr><th class="dash-col-title">Job</th><th class="dash-col-cat">Category</th><th class="dash-col-org">Organisation</th><th class="dash-col-loc">Location</th><th class="dash-col-pay">Pay</th><th>Status</th><th>Applications</th><th></th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($tasks as $task): ?>
@@ -62,16 +62,16 @@
                             <div class="dash-task-name">
                                 <span class="dash-task-icon-sm"><i class="bi bi-<?= e($task['icon'] ?? 'hammer') ?>"></i></span>
                                 <div>
-                                    <a href="<?= url('tasks/show?id=' . (int)$task['id']) ?>"><?= e($task['title']) ?></a>
+                                    <a href="<?= url('tasks/show?id=' . (int)$task['id']) ?>" title="<?= e($task['title']) ?>"><?= e($task['title']) ?></a>
                                     <small>by <?= e($task['client']) ?></small>
                                 </div>
                             </div>
                         </td>
-                        <td><?= e($task['category']) ?></td>
-                        <td><?= $task['organization'] ? e($task['organization']) : '<span class="text-muted">—</span>' ?></td>
-                        <td class="dash-loc"><i class="bi bi-geo-alt"></i> <?= e($task['location']) ?></td>
-                        <td>
-                            <span class="dash-pill dash-pill-<?= $task['job_type'] === 'volunteer' ? 'volunteer' : 'paid' ?>"><?= e(job_pay_text($task)) ?></span>
+                        <td class="dash-col-cat" title="<?= e($task['category']) ?>"><?= e($task['category']) ?></td>
+                        <td class="dash-col-org" title="<?= e($task['organization']) ?>"><?= $task['organization'] ? e($task['organization']) : '<span class="text-muted">—</span>' ?></td>
+                        <td class="dash-col-loc" title="<?= e($task['location']) ?>"><i class="bi bi-geo-alt"></i> <?= e($task['location']) ?></td>
+                        <td class="dash-col-pay">
+                            <span class="dash-pill dash-pill-<?= $task['job_type'] === 'volunteer' ? 'volunteer' : 'paid' ?>"><?= e(job_pay_short($task)) ?></span>
                         </td>
                         <td><span class="dash-pill dash-pill-<?= e($task['status']) ?>"><?= e(str_replace('_', ' ', $task['status'])) ?></span></td>
                         <td><span class="dash-apps"><i class="bi bi-people"></i> <?= (int)($task['applications_count'] ?? 0) ?></span></td>
