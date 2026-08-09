@@ -115,15 +115,6 @@ final class Task extends Model
         $this->query('UPDATE tasks SET status="completed", completed_at=NOW() WHERE id=?', [$data['task_id']]);
     }
 
-    public function recordPayment(array $data): void
-    {
-        $rate = (float)config('app.commission_rate', 0.05);
-        $fee = round(((float)$data['amount']) * $rate, 2);
-        $this->query('INSERT INTO payments (task_id,payer_id,payee_id,amount,platform_fee,method,provider_reference,status,paid_at,created_at) VALUES (?,?,?,?,?,?,?,"completed",NOW(),NOW())', [
-            $data['task_id'], $data['payer_id'], $data['payee_id'], $data['amount'], $fee, $data['method'], $data['provider_reference'],
-        ]);
-    }
-
     public function organization(): array
     {
         return $this->all('SELECT * FROM organizations WHERE status="active" ORDER BY name');

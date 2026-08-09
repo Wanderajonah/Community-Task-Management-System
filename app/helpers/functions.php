@@ -52,7 +52,13 @@ function redirect(string $path): never
 
 function asset(string $path): string
 {
-    return url('assets/' . ltrim($path, '/'));
+    $clean = ltrim($path, '/');
+    $version = '';
+    $file = BASE_PATH . '/public/assets/' . $clean;
+    if (is_file($file)) {
+        $version = '?v=' . (string)filemtime($file);
+    }
+    return url('assets/' . $clean) . $version;
 }
 
 function csrf_field(): string

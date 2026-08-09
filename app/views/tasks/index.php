@@ -1,10 +1,13 @@
+<?php $__isWorker = has_role(['worker']); ?>
 <div class="dash-hero">
     <div>
-        <h1>Community Jobs</h1>
-        <p>Browse, search and filter nearby Banda tasks.</p>
+        <h1><?= $__isWorker ? 'Community Jobs' : 'My Tasks' ?></h1>
+        <p><?= $__isWorker ? 'Browse, search and filter nearby Banda tasks.' : 'Review, track and manage the jobs you have posted.' ?></p>
     </div>
     <div class="dash-hero-actions">
+        <?php if (!$__isWorker): ?>
         <button type="button" class="dash-btn dash-btn-primary" data-post-task data-post-url="<?= url('tasks/create-dialog') ?>"><i class="bi bi-plus-lg"></i> Post a Task</button>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -20,7 +23,8 @@
         </select>
         <select class="form-select" name="status">
             <option value="">All statuses</option>
-            <?php foreach (['open', 'assigned', 'in_progress', 'completed'] as $s): ?><option <?= Request::input('status') === $s ? 'selected' : '' ?>><?= e(str_replace('_', ' ', $s)) ?></option><?php endforeach; ?>
+            <?php $statuses = $__isWorker ? ['open', 'assigned', 'in_progress', 'completed'] : ['pending_approval', 'open', 'assigned', 'in_progress', 'completed', 'cancelled']; ?>
+            <?php foreach ($statuses as $s): ?><option <?= Request::input('status') === $s ? 'selected' : '' ?>><?= e(str_replace('_', ' ', $s)) ?></option><?php endforeach; ?>
         </select>
         <select class="form-select" name="job_type">
             <option value="">All job types</option>
@@ -47,7 +51,7 @@
         </div>
     <?php else: ?>
         <div class="table-responsive">
-            <table class="table dash-table align-middle">
+            <table class="table dash-table data-table dt-no-search align-middle">
                 <thead>
                     <tr><th>Job</th><th>Category</th><th>Organisation</th><th>Location</th><th>Pay</th><th>Status</th><th>Applications</th><th></th></tr>
                 </thead>
@@ -80,6 +84,7 @@
     <?php endif; ?>
 </div>
 
+<?php if (!has_role(['worker'])): ?>
 <div class="dash-panel">
     <div class="dash-panel-head">
         <h3><i class="bi bi-person-hearts"></i> Popular Workers <?php if (!empty($workers)): ?><span class="dash-count"><?= count($workers) ?></span><?php endif; ?></h3>
@@ -118,3 +123,4 @@
         </div>
     <?php endif; ?>
 </div>
+<?php endif; ?>

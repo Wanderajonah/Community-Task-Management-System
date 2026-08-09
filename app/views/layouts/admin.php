@@ -69,6 +69,10 @@ function admin_active(string $prefix, string $current): string
                 <i class="bi bi-list-task"></i><span class="mx-nav-label">Tasks</span>
             </a>
 
+            <a class="mx-nav-link<?= admin_active('/admin/payouts', $__current) ?>" href="<?= url('admin/payouts') ?>" title="Payouts">
+                <i class="bi bi-cash-coin"></i><span class="mx-nav-label">Payouts</span>
+            </a>
+
             <div class="mx-menu-label">Overview</div>
             <a class="mx-nav-link" href="<?= url('dashboard') ?>" title="My dashboard"><i class="bi bi-speedometer2"></i><span class="mx-nav-label">My dashboard</span></a>
             <a class="mx-nav-link" href="<?= url('profile') ?>" title="My profile"><i class="bi bi-person"></i><span class="mx-nav-label">My profile</span></a>

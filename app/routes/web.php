@@ -37,7 +37,9 @@ $router->post('/tasks/apply', [TaskController::class, 'apply'], [AuthMiddleware:
 $router->post('/applications/action', [TaskController::class, 'applicationAction'], [AuthMiddleware::class]);
 $router->post('/applications/respond', [TaskController::class, 'respond'], [AuthMiddleware::class]);
 $router->post('/ratings', [TaskController::class, 'rate'], [AuthMiddleware::class]);
-$router->post('/payments', [TaskController::class, 'payment'], [AuthMiddleware::class]);
+$router->post('/payments', [TaskController::class, 'fund'], [AuthMiddleware::class]);
+$router->post('/payments/release', [TaskController::class, 'release'], [AuthMiddleware::class]);
+$router->get('/wallet', [WalletController::class, 'index'], [AuthMiddleware::class]);
 
 $router->get('/chat', [ChatController::class, 'index'], [AuthMiddleware::class]);
 $router->post('/chat/send', [ChatController::class, 'send'], [AuthMiddleware::class]);
@@ -57,5 +59,7 @@ $router->get('/admin/manage', [AdminController::class, 'manage'], [AdminMiddlewa
 $router->post('/admin/manage/save', [AdminController::class, 'save'], [AdminMiddleware::class]);
 $router->post('/admin/manage/delete', [AdminController::class, 'delete'], [AdminMiddleware::class]);
 $router->get('/admin/reports', [AdminController::class, 'reports'], [AdminMiddleware::class]);
+$router->get('/admin/payouts', [AdminController::class, 'payouts'], [AdminMiddleware::class]);
+$router->post('/admin/payouts/mark', [AdminController::class, 'payout'], [AdminMiddleware::class]);
 
 return $router;

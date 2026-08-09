@@ -181,6 +181,7 @@ CREATE TABLE payments (
   provider_reference VARCHAR(120) NULL,
   status ENUM('pending','completed','failed','refunded') NOT NULL DEFAULT 'pending',
   paid_at TIMESTAMP NULL,
+  paid_out_at TIMESTAMP NULL,
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
   CONSTRAINT fk_payments_task FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
   CONSTRAINT fk_payments_payer FOREIGN KEY (payer_id) REFERENCES users(id),

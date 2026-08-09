@@ -14,6 +14,7 @@ final class AdminController extends Controller
             'pendingTasks' => $platform->pendingApprovals(),
             'communities' => $platform->topCommunities(),
             'monthly' => $platform->thisMonth(),
+            'payouts' => (new Payment())->payoutQueue(),
         ], 'admin');
     }
 
@@ -142,5 +143,31 @@ final class AdminController extends Controller
             Exporter::pdf('ctms-report.pdf', ob_get_clean());
         }
         $this->view('admin/reports', ['title' => 'Reports', 'rows' => $rows], 'admin');
+    }
+
+    public function payouts(): void
+    {
+        $payment = new Payment();
+        $this->view('admin/payouts', [
+            'title' => 'Payouts',
+            'queue' => $payment->payoutQueue(),
+            'paid' => $payment->recentPayouts(),
+            'stats' => (new Platform())->stats(),
+        ], 'admin');
+    }
+
+    public function payout(): void
+    {
+        $paymentId = (int)Request::input('payment_id');
+        $payment = (new Payment())->payoutRow($paymentId);
+        if (!$payment || $payment['status'] !== 'completed' || $payment['paid_out_at'] !== null) {
+            Session::flash('error', 'That payout is not waiting to be paid.');
+            redirect('admin/payouts');
+        }
+        (new Payment())->payout($paymentId);
+        (new Platform())->audit(auth()['id'], 'payout', 'payments', $paymentId);
+        (new Notification())->create((int)$payment['payee_id'], 'Payout received', 'Your payout of ' . money($payment['amount']) . ' for "' . $payment['task_title'] . '" has been paid out. Thank you for working with the community.', url('wallet'));
+        Session::flash('success', 'Payout of ' . money($payment['amount']) . ' marked as paid to ' . $payment['worker'] . '.');
+        redirect('admin/payouts');
     }
 }

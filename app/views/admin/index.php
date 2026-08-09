@@ -43,6 +43,14 @@ $__revFmt = function (float $n): string {
     </div>
 <?php endif; ?>
 
+<?php if ((int)$stats['payouts_pending'] > 0): ?>
+    <div class="alert alert-success d-flex flex-wrap align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-cash-coin fs-5"></i>
+        <strong class="me-1"><?= e($stats['payouts_pending']) ?> payout<?= (int)$stats['payouts_pending'] === 1 ? '' : 's' ?> awaiting release.</strong>
+        <a href="<?= url('admin/payouts') ?>" class="btn btn-sm btn-success ms-auto">Review payouts</a>
+    </div>
+<?php endif; ?>
+
 <div class="row g-3 mb-4">
     <div class="col-xl-3 col-md-6">
         <div class="card stat-card h-100">
@@ -180,6 +188,44 @@ $__revFmt = function (float $n): string {
                         </form>
                     </div>
                 <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-end justify-content-between gap-3 mb-2">
+                    <div><h2 class="card-title mb-0">Payout Queue</h2><span class="card-sub">Released earnings waiting to be paid to workers</span></div>
+                    <span class="tk-count-chip"><i class="bi bi-shield-lock"></i> <?= e($__revFmt(max(0, (float)$stats['escrow']))) ?> in escrow</span>
+                </div>
+                <?php if (empty($payouts)): ?>
+                    <div class="py-5 text-center text-muted">No payouts waiting</div>
+                <?php else: ?>
+                    <div class="list-rows">
+                        <?php foreach (array_slice($payouts, 0, 5) as $p): ?>
+                            <div class="list-row">
+                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                    <span class="avatar-initials"><?= e(initials($p['worker'])) ?></span>
+                                    <div class="list-row-main">
+                                        <div class="list-row-title"><?= e($p['task_title']) ?></div>
+                                        <div class="list-row-sub"><?= e($p['worker']) ?> · <?= e($p['client']) ?> · <?= money($p['platform_fee']) ?> commission</div>
+                                    </div>
+                                </div>
+                                <div class="list-row-side">
+                                    <div class="list-row-amount"><?= money((float)$p['amount'] - (float)$p['platform_fee']) ?></div>
+                                    <form method="post" action="<?= url('admin/payouts/mark') ?>" class="d-inline-flex">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="payment_id" value="<?= e($p['id']) ?>">
+                                        <button type="submit" class="pill-btn pill-btn-icon" title="Mark as paid"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

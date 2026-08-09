@@ -6,9 +6,13 @@ final class TaskController extends Controller
     public function index(): void
     {
         $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
+        $filters = Request::all();
+        if (!has_role(['worker', 'admin'])) {
+            $filters['client_id'] = auth()['id'];
+        }
         $this->view('tasks/index', [
             'title' => 'Community Jobs',
-            'tasks' => (new Task())->listing(Request::all()),
+            'tasks' => (new Task())->listing($filters),
             'categories' => (new Platform())->categories(),
             'organizations' => (new Task())->organization(),
             'workers' => (new User())->popularWorkers(),
@@ -25,6 +29,10 @@ final class TaskController extends Controller
 
     public function store(): void
     {
+        if (has_role(['worker'])) {
+            Session::flash('error', 'Only job posters can advertise tasks.');
+            redirect('tasks');
+        }
         $data = Request::all();
         $errors = Validator::require($data, ['title' => 'Title', 'category_id' => 'Category', 'description' => 'Description', 'budget' => 'Budget', 'location' => 'Location', 'due_at' => 'Due date']);
 
@@ -131,8 +139,17 @@ final class TaskController extends Controller
             $this->view('errors/404', ['title' => 'Job not found']);
             return;
         }
+        if (!has_role(['worker', 'admin']) && (int)$task['client_id'] !== auth()['id']) {
+            Session::flash('error', 'You can only open jobs you posted.');
+            redirect('tasks');
+        }
         $layout = auth()['role'] === 'admin' ? 'admin' : 'dashboard';
-        $this->view('tasks/show', ['title' => $task['title'], 'task' => $task, 'applications' => (new Task())->applications((int)$task['id'])], $layout);
+        $this->view('tasks/show', [
+            'title' => $task['title'],
+            'task' => $task,
+            'applications' => (new Task())->applications((int)$task['id']),
+            'payment' => (new Payment())->forTask((int)$task['id']),
+        ], $layout);
     }
 
     public function edit(): void
@@ -199,19 +216,50 @@ final class TaskController extends Controller
         redirect('tasks/show?id=' . (int)Request::input('task_id'));
     }
 
-    public function payment(): void
+    public function fund(): void
     {
-        (new Task())->recordPayment([
-            'task_id' => (int)Request::input('task_id'),
-            'payer_id' => auth()['id'],
-            'payee_id' => (int)Request::input('payee_id'),
-            'amount' => (float)Request::input('amount'),
-            'method' => (string)Request::input('method'),
-            'provider_reference' => (string)Request::input('provider_reference'),
-        ]);
-        (new Platform())->audit(auth()['id'], 'payment', 'tasks', (int)Request::input('task_id'));
-        Session::flash('success', 'Payment recorded. A ' . config('app.commission_label') . ' platform commission is applied.');
-        redirect('tasks/show?id=' . (int)Request::input('task_id'));
+        $taskId = (int)Request::input('task_id');
+        $task = (new Task())->find($taskId);
+        if (!$task || auth()['id'] !== (int)$task['client_id'] || !$task['assigned_worker_id'] || $task['status'] === 'completed') {
+            Session::flash('error', 'You can only fund escrow on a hired job you posted.');
+            redirect('tasks/show?id=' . $taskId);
+        }
+        $amount = (float)Request::input('amount');
+        if ($amount <= 0) {
+            Session::flash('error', 'Enter a valid escrow amount.');
+            redirect('tasks/show?id=' . $taskId);
+        }
+        $payment = new Payment();
+        $payment->fund($taskId, auth()['id'], (int)$task['assigned_worker_id'], $amount, (string)Request::input('method', 'mobile_money'), (string)Request::input('provider_reference'));
+        (new Platform())->audit(auth()['id'], 'fund', 'payments', $taskId);
+        $fee = $payment->feeFor($amount);
+        Session::flash('success', 'Escrow funded. ' . money($amount) . ' is held in escrow, with a ' . config('app.commission_label') . ' platform commission (UGX ' . number_format($fee) . ').');
+        redirect('tasks/show?id=' . $taskId);
+    }
+
+    public function release(): void
+    {
+        $taskId = (int)Request::input('task_id');
+        $task = (new Task())->find($taskId);
+        if (!$task || auth()['id'] !== (int)$task['client_id']) {
+            Session::flash('error', 'You can only release escrow on a job you posted.');
+            redirect('tasks/show?id=' . $taskId);
+        }
+        $payment = (new Payment())->forTask($taskId);
+        if (!$payment || $payment['status'] !== 'pending') {
+            Session::flash('error', 'There is no escrow to release for this job.');
+            redirect('tasks/show?id=' . $taskId);
+        }
+        (new Payment())->release((int)$payment['id']);
+        (new Platform())->audit(auth()['id'], 'release', 'payments', $taskId);
+        (new Notification())->create(
+            (int)$task['assigned_worker_id'],
+            'Payment released',
+            'Your payment of ' . money($payment['amount']) . ' for "' . $task['title'] . '" has been released by the client and is now awaiting payout.',
+            url('wallet')
+        );
+        Session::flash('success', 'Escrow released. ' . money((float)$payment['amount'] - (float)$payment['platform_fee']) . ' goes to the worker; the ' . config('app.commission_label') . ' commission is collected.');
+        redirect('tasks/show?id=' . $taskId);
     }
 
     private function storeUpload(?array $file): ?string

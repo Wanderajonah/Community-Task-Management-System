@@ -42,6 +42,7 @@ function dash_active(string $prefix, string $current): string
             <div class="dash-menu-label">Account</div>
             <a class="dash-link<?= dash_active('/profile', $__current) ?>" href="<?= url('profile') ?>"><i class="bi bi-person"></i><span>My Profile</span></a>
             <?php if ($__user['role'] === 'worker'): ?>
+                <a class="dash-link<?= dash_active('/wallet', $__current) ?>" href="<?= url('wallet') ?>"><i class="bi bi-wallet2"></i><span>My Wallet</span></a>
                 <a class="dash-link" href="<?= url('profile') ?>#worker"><i class="bi bi-patch-check"></i><span>Availability</span></a>
             <?php endif; ?>
         </nav>

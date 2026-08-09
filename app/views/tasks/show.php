@@ -167,32 +167,61 @@ $__clientView = auth()['id'] === (int)$task['client_id'];
             <p class="td-empty"><i class="bi bi-inbox"></i> No applications yet.</p>
         <?php endif; ?>
 
-        <?php if ($task['assigned_worker_id'] && $__clientView): ?>
-            <form class="td-form" method="post" action="<?= url('payments') ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
-                <input type="hidden" name="payee_id" value="<?= e($task['assigned_worker_id']) ?>">
-                <h3><i class="bi bi-cash-coin"></i> Record payment <span class="td-chip td-chip-jobtype"><i class="bi bi-percent"></i> <?= e(config('app.commission_label')) ?> commission</span></h3>
-                <div class="row g-3">
-                    <div class="col-sm-4">
-                        <label class="form-label">Amount (UGX)</label>
-                        <input class="form-control" type="number" name="amount" value="<?= e($task['budget']) ?>" required>
+        <?php if ($payment && $task['assigned_worker_id']): ?>
+            <div class="td-escrow td-escrow-<?= e($payment['status']) ?>">
+                <div class="td-escrow-head">
+                    <span class="td-escrow-icon"><i class="bi <?= $payment['status'] === 'pending' ? 'bi-shield-lock' : 'bi-unlock' ?>"></i></span>
+                    <div class="td-escrow-title">
+                        <strong><?= $payment['status'] === 'pending' ? 'Escrow funded' : 'Escrow released' ?></strong>
+                        <small><?= $payment['status'] === 'pending' ? 'UGX ' . number_format((float)$payment['amount']) . ' is held safely until the work is done.' : 'Released to the worker · now awaiting payout.' ?></small>
                     </div>
-                    <div class="col-sm-4">
-                        <label class="form-label">Method</label>
-                        <select class="form-select" name="method">
-                            <option value="mobile_money">Mobile Money</option>
-                            <option value="cash">Cash</option>
-                            <option value="bank">Bank</option>
-                        </select>
-                    </div>
-                    <div class="col-sm-4">
-                        <label class="form-label">Reference</label>
-                        <input class="form-control" name="provider_reference" placeholder="Receipt or mobile money reference">
-                    </div>
+                    <span class="td-escrow-amount"><?= money($payment['amount']) ?></span>
                 </div>
-                <button class="btn btn-outline-success"><i class="bi bi-save"></i> Save Payment</button>
-            </form>
+                <div class="td-escrow-row">
+                    <span>Amount</span><strong><?= money($payment['amount']) ?></strong>
+                    <span>Platform fee (<?= e(config('app.commission_label')) ?>)</span><strong><?= money($payment['platform_fee']) ?></strong>
+                    <span>Worker receives</span><strong><?= money((float)$payment['amount'] - (float)$payment['platform_fee']) ?></strong>
+                    <span>Method</span><strong><?= e(str_replace('_', ' ', $payment['method'])) ?></strong>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($task['assigned_worker_id'] && $__clientView && $task['status'] !== 'completed'): ?>
+            <?php if (!$payment): ?>
+                <form class="td-form" method="post" action="<?= url('payments') ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
+                    <h3><i class="bi bi-shield-lock"></i> Fund escrow <span class="td-chip td-chip-jobtype"><i class="bi bi-percent"></i> <?= e(config('app.commission_label')) ?> commission</span></h3>
+                    <p class="td-form-hint">Pay the agreed amount into escrow. The money is held safely until you release it to the worker on completion.</p>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <label class="form-label">Amount (UGX)</label>
+                            <input class="form-control" type="number" name="amount" value="<?= e($task['budget']) ?>" min="1" required>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label">Method</label>
+                            <select class="form-select" name="method">
+                                <option value="mobile_money">Mobile Money</option>
+                                <option value="cash">Cash</option>
+                                <option value="bank">Bank</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label">Reference</label>
+                            <input class="form-control" name="provider_reference" placeholder="Receipt or mobile money reference">
+                        </div>
+                    </div>
+                    <button class="btn btn-success"><i class="bi bi-shield-check"></i> Fund escrow</button>
+                </form>
+            <?php elseif ($payment['status'] === 'pending'): ?>
+                <form class="td-form" method="post" action="<?= url('payments/release') ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
+                    <h3><i class="bi bi-unlock"></i> Release payment</h3>
+                    <p class="td-form-hint">Release <?= money($payment['amount']) ?> to the worker once the job is done to your satisfaction. <?= money($payment['platform_fee']) ?> (<?= e(config('app.commission_label')) ?>) stays with the platform as commission.</p>
+                    <button class="btn btn-success"><i class="bi bi-check2-circle"></i> Release <?= money($payment['amount']) ?></button>
+                </form>
+            <?php endif; ?>
 
             <form class="td-form" method="post" action="<?= url('ratings') ?>">
                 <?= csrf_field() ?>

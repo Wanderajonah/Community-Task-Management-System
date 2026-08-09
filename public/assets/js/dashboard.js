@@ -40,26 +40,26 @@ $(function () {
       const datasets = [{
         label: s.primary.name,
         data: s.primary.data,
-        borderColor: '#286cf0',
-        backgroundColor: 'rgba(40, 108, 240, .10)',
+        borderColor: '#65CB3B',
+        backgroundColor: 'rgba(101, 203, 59, .12)',
         fill: true,
         tension: .4,
         pointRadius: 3,
         pointHoverRadius: 5,
-        pointBackgroundColor: '#286cf0',
+        pointBackgroundColor: '#65CB3B',
         borderWidth: 2.5
       }];
       if (s.secondary) {
         datasets.push({
           label: s.secondary.name,
           data: s.secondary.data,
-          borderColor: '#22C55E',
-          backgroundColor: 'rgba(34, 197, 94, .08)',
+          borderColor: '#3da321',
+          backgroundColor: 'rgba(61, 163, 33, .08)',
           fill: true,
           tension: .4,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: '#22C55E',
+          pointBackgroundColor: '#3da321',
           borderWidth: 2.5
         });
       }
@@ -84,7 +84,7 @@ $(function () {
 
     const cats = document.getElementById('tkCatsChart');
     if (cats && s.categories && s.categories.length) {
-      const colors = ['#286cf0', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6'];
+      const colors = ['#65CB3B', '#3da321', '#00652F', '#F59E0B', '#14b8a6'];
       new Chart(cats, {
         type: 'doughnut',
         data: {

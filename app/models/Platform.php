@@ -18,6 +18,9 @@ final class Platform extends Model
             'pending' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status IN ("open","pending_approval")')['total'],
             'approvals' => (int)$this->first('SELECT COUNT(*) total FROM tasks WHERE status="pending_approval" AND deleted_at IS NULL')['total'],
             'revenue' => (float)$this->first('SELECT COALESCE(SUM(platform_fee),0) total FROM payments WHERE status="completed"')['total'],
+            'escrow' => (float)$this->first('SELECT COALESCE(SUM(amount),0) total FROM payments WHERE status="pending"')['total'],
+            'payouts_pending' => (int)$this->first('SELECT COUNT(*) total FROM payments WHERE status="completed" AND paid_out_at IS NULL')['total'],
+            'payouts_paid' => (int)$this->first('SELECT COUNT(*) total FROM payments WHERE paid_out_at IS NOT NULL')['total'],
             'communities' => (int)$this->first('SELECT COUNT(*) total FROM communities WHERE status="active"')['total'],
         ];
     }

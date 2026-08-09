@@ -79,7 +79,7 @@
             <ul class="dash-cat-list">
                 <?php foreach ($series['categories'] as $i => $c): ?>
                     <li>
-                        <span class="dcat-dot" style="background:<?= e(['#286cf0', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6'][$i % 5]) ?>"></span>
+                        <span class="dcat-dot" style="background:<?= e(['#65CB3B', '#3da321', '#00652F', '#F59E0B', '#14b8a6'][$i % 5]) ?>"></span>
                         <span class="dcat-name"><?= e($c['label']) ?></span>
                         <span class="dcat-count"><?= (int)$c['value'] ?></span>
                     </li>
