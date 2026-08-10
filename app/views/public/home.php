@@ -58,7 +58,7 @@
             </div>
         </div>
         <div class="fm-hero-slide">
-            <div class="fm-hero-bg" style="background-image:url('<?= asset('images/hero-slide-3.jpg') ?>')"></div>
+            <div class="fm-hero-bg" style="background-image:url('<?= asset('images/hero-slide-3.jpeg') ?>')"></div>
             <div class="fm-hero-shade"></div>
             <div class="container fm-hero-inner">
                 <span class="fm-pill"><i class="bi bi-briefcase-fill"></i> Marketplace</span>
