@@ -93,7 +93,7 @@
                 <p>Find the right tasks or workers quickly with powerful filters, categories and location-based matching across Banda zones.</p>
             </div>
             <div class="feature-card">
-                <div class="fc-icon"><i class="fa-solid fa-shield-check"></i></div>
+                <div class="fc-icon"><i class="fa-solid fa-user-shield"></i></div>
                 <h3>Verified Profiles</h3>
                 <p>Workers and clients build trust through community verification, ratings, detailed profiles and complete audit trails.</p>
             </div>

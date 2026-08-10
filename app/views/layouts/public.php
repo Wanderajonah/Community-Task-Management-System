@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
     <link href="<?= asset('css/app.css') ?>" rel="stylesheet">
+    <link href="<?= asset('css/landing.css') ?>" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 </head>
 <body>
@@ -25,7 +26,7 @@
             <ul class="top-list">
                 <li><i class="fa-regular fa-envelope"></i> info@bandactms.test</li>
                 <li class="d-none d-sm-inline"><span class="dot">·</span></li>
-                <li class="d-none d-sm-inline"><i class="fa-regular fa-location-dot"></i> Banda, Nakawa Division</li>
+                <li class="d-none d-sm-inline"><i class="fa-solid fa-location-dot"></i> Banda, Nakawa Division</li>
             </ul>
             <ul class="social-list">
                 <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
