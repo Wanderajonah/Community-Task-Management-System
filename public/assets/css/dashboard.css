@@ -252,6 +252,22 @@
   transition: box-shadow .25s ease;
 }
 [data-bs-theme="dark"] .dash-stat { background: #151c23; }
+.dash-stat { position: relative; }
+.dash-stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--ctms-radius) var(--ctms-radius) 0 0;
+  background: var(--ctms-primary);
+  transition: height .25s ease;
+}
+.dash-stat:hover::before { height: 6px; }
+.ds-card-blue::before { background: linear-gradient(90deg,#3da321,#65CB3B); }
+.ds-card-amber::before { background: linear-gradient(90deg,#d97706,#f59e0b); }
+.ds-card-green::before { background: linear-gradient(90deg,#16a34a,#3da321); }
+.ds-card-violet::before { background: linear-gradient(90deg,#7c3aed,#8b5cf6); }
+.ds-card-rose::before { background: linear-gradient(90deg,#e11d48,#f43f5e); }
 .dash-stat:hover { box-shadow: var(--ctms-shadow-hover); }
 .ds-body {
   background: var(--ctms-card);

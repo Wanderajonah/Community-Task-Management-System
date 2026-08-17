@@ -18,8 +18,12 @@ DB_PASSWORD="${DB_PASSWORD:-}"
 DATADIR="$(pwd)/mysql_data"
 SOCKET="$DATADIR/mysql.sock"
 
-# ---- MariaDB (standalone instance using the project's data dir) ----
-if pgrep -f "mariadbd.*$DATADIR" > /dev/null 2>&1; then
+# ---- MariaDB (bundled instance, only when a local data dir exists) ----
+if [ ! -d "$DATADIR" ]; then
+  echo "No $DATADIR found - skipping bundled MariaDB."
+  echo "Using an external MySQL on 127.0.0.1:$DB_PORT (e.g. WAMP/XAMPP)."
+  echo "Import database/sql/schema.sql and database/sql/mockdata.sql into your MySQL first."
+elif pgrep -f "mariadbd.*$DATADIR" > /dev/null 2>&1; then
   echo "MariaDB already running on 127.0.0.1:$DB_PORT"
 else
   setsid nohup mariadbd --no-defaults \

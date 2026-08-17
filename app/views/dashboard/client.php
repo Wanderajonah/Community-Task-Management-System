@@ -11,7 +11,7 @@
 
 <div class="dash-stats">
     <?php foreach ($metrics as $m): ?>
-        <div class="dash-stat">
+        <div class="dash-stat ds-card-<?= e($m['tone']) ?>">
             <div class="ds-body">
                 <span class="ds-icon <?= e($m['tone']) ?>"><i class="bi <?= e($m['icon']) ?>"></i></span>
                 <div class="ds-title"><?= e($m['label']) ?></div>
