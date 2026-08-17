@@ -22,7 +22,7 @@
                     <img src="<?= asset('images/about-2.jpg') ?>" alt="Banda community members collaborating">
                 </div>
                 <div class="about-exp">
-                    <div class="exp-icon"><i class="fa-regular fa-users"></i></div>
+                    <div class="exp-icon"><i class="fa-solid fa-users"></i></div>
                     <div>
                         <div class="exp-number"><?= e($stats['communities']) ?></div>
                         <div class="exp-label">Active Communities</div>

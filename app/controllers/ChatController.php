@@ -22,6 +22,13 @@ final class ChatController extends Controller
         redirect('chat?conversation_id=' . (int)Request::input('conversation_id'));
     }
 
+    public function poll(): void
+    {
+        $conversationId = (int)Request::input('conversation_id');
+        $messages = $conversationId ? (new Message())->messages($conversationId) : [];
+        $this->json(['messages' => $messages]);
+    }
+
     public function start(): void
     {
         $task = (new Task())->find((int)Request::input('task_id'));

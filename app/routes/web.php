@@ -46,6 +46,7 @@ $router->post('/wallet/deposit', [WalletController::class, 'deposit'], [AuthMidd
 $router->post('/wallet/withdraw', [WalletController::class, 'withdraw'], [AuthMiddleware::class]);
 
 $router->get('/chat', [ChatController::class, 'index'], [AuthMiddleware::class]);
+$router->get('/chat/poll', [ChatController::class, 'poll'], [AuthMiddleware::class]);
 $router->post('/chat/send', [ChatController::class, 'send'], [AuthMiddleware::class]);
 $router->post('/chat/start', [ChatController::class, 'start'], [AuthMiddleware::class]);
 

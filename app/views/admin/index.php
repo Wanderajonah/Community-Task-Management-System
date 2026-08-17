@@ -103,7 +103,7 @@ $__revFmt = function (float $n): string {
         <div class="card h-100">
             <div class="card-body">
                 <div class="chart-head">
-                    <div><h2 class="card-title mb-0">Task Overview</h2><span class="card-sub">Tasks posted per month</span></div>
+                    <div><h2 class="card-title mb-0">Task Overview</h2><span class="card-sub">Posted vs completed per month</span></div>
                     <span class="tk-count-chip"><i class="bi bi-list-task"></i> <?= number_format((int)$stats['tasks']) ?> total</span>
                 </div>
                 <div class="chart-box"><canvas id="tkTasksChart"></canvas></div>

@@ -1,150 +1,482 @@
 -- =============================================================
--- Community Task Management System (CTMS) - Mock data
--- Consolidated demo data for the case study: Banda, Nakawa Division.
--- Combines the community zones, categories, demo accounts,
--- organisations, announcements, job adverts and applications.
---
--- Import AFTER schema.sql, e.g. in phpMyAdmin or:
---   mysql -u root < database/sql/mockdata.sql
---
+-- Community Task Management System (CTMS) - Large mock dataset
+-- ~370 records for the Banda, Nakawa Division case study.
+-- Idempotent: safe to run more than once (INSERT IGNORE).
+--   mysql -u root ctms_banda < database/sql/mockdata.sql
 -- Demo login password for every seeded account: Password@123
---   Admin :  admin@test.com
---   Client:  client@test.com   (also newclient@test.com)
---   Worker:  worker@test.com   (also anita@test.com)
---
--- Idempotent: safe to run more than once.
+--   Admin : admin@test.com   Client: client@test.com   Worker: worker@test.com
 -- =============================================================
 
-CREATE DATABASE IF NOT EXISTS ctms_banda;
+CREATE DATABASE IF NOT EXISTS ctms_banda CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ctms_banda;
+SET FOREIGN_KEY_CHECKS=0;
 
--- -------------------------------------------------------------
--- 1. Banda Parish zones (Nakawa Division) - the case-study area
--- -------------------------------------------------------------
-INSERT IGNORE INTO communities (id, name, division, status, created_at) VALUES
-(1, 'Banda Zone B1', 'Nakawa Division', 'active', NOW()),
-(2, 'Banda Zone B2', 'Nakawa Division', 'active', NOW()),
-(3, 'Banda Zone B3', 'Nakawa Division', 'active', NOW()),
-(4, 'Banda Zone B4', 'Nakawa Division', 'active', NOW()),
-(5, 'Banda Zone B5', 'Nakawa Division', 'active', NOW());
+-- communities (12)
+INSERT IGNORE INTO communities (id,name,division,description,status,created_at,updated_at) VALUES
+(1, 'Banda Zone B1', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(2, 'Banda Zone B2', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(3, 'Banda Zone B3', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(4, 'Banda Zone B4', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(5, 'Banda Zone B5', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(6, 'Kyambogo Estates', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(7, 'Mbuya Hill', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(8, 'Kinawataka', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(9, 'Nakawa Division', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(10, 'Kireka', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(11, 'Kiwatule', 'Nakawa Division', NULL, 'active', NOW(), NOW()),
+(12, 'Banda Market', 'Nakawa Division', NULL, 'active', NOW(), NOW());
 
--- -------------------------------------------------------------
--- 2. Job categories used across the platform
--- -------------------------------------------------------------
-INSERT IGNORE INTO categories (id, name, icon, description, status, created_at) VALUES
-(1,  'Cleaning',           'bi-brush',         'House, office and market cleaning services', 'active', NOW()),
-(2,  'Plumbing',           'bi-droplet-half',  'Pipe fitting, repairs and water installations', 'active', NOW()),
-(3,  'Electrical',         'bi-lightning',     'Wiring, fittings and electrical repairs', 'active', NOW()),
-(4,  'Painting',           'bi-palette',       'Interior and exterior painting jobs', 'active', NOW()),
-(5,  'Carpentry',          'bi-hammer',        'Furniture making, repairs and fittings', 'active', NOW()),
-(6,  'Gardening',          'bi-flower1',       'Lawn care, landscaping and garden maintenance', 'active', NOW()),
-(7,  'Construction',       'bi-bricks',        'Building, loading and manual labour support', 'active', NOW()),
-(8,  'Domestic Work',      'bi-house-heart',   'House help, cooking and home care', 'active', NOW()),
-(9,  'Delivery & Logistics','bi-truck',        'Boda deliveries, moving and errands', 'active', NOW()),
-(10, 'Security',           'bi-shield-lock',   'Night guards and community patrols', 'active', NOW()),
-(11, 'Teaching & Tutoring','bi-mortarboard',   'Home and holiday tutoring, adult classes', 'active', NOW()),
-(12, 'Sales & Marketing',  'bi-bag-check',     'Market sales, promotion and vending', 'active', NOW());
+-- categories (12)
+INSERT IGNORE INTO categories (id,name,icon,description,status,created_at,updated_at) VALUES
+(1, 'Cleaning', 'bi-brush', 'No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage.', 'active', NOW(), NOW()),
+(2, 'Plumbing', 'bi-droplet-half', 'At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines.', 'active', NOW(), NOW()),
+(3, 'Electrical', 'bi-lightning', 'Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards.', 'active', NOW(), NOW()),
+(4, 'Painting', 'bi-palette', 'Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required.', 'active', NOW(), NOW()),
+(5, 'Carpentry', 'bi-hammer', 'At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred.', 'active', NOW(), NOW()),
+(6, 'Gardening', 'bi-flower1', 'Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather.', 'active', NOW(), NOW()),
+(7, 'Construction', 'bi-bricks', 'No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage.', 'active', NOW(), NOW()),
+(8, 'Domestic Work', 'bi-house-heart', 'Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred.', 'active', NOW(), NOW()),
+(9, 'Delivery & Logistics', 'bi-truck', 'Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual.', 'active', NOW(), NOW()),
+(10, 'Security', 'bi-shield-lock', 'Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts.', 'active', NOW(), NOW()),
+(11, 'Teaching & Tutoring', 'bi-mortarboard', 'At least a Uganda Certificate of Education or equivalent. Ability to explain clearly and work with children. Teaching experience preferred.', 'active', NOW(), NOW()),
+(12, 'Sales & Marketing', 'bi-bag-check', 'Good communication and customer care skills. Ability to handle cash and basic records. Previous sales or vending experience an advantage.', 'active', NOW(), NOW());
 
--- -------------------------------------------------------------
--- 3. Demo accounts (admin, client, worker) - Password@123
--- -------------------------------------------------------------
-INSERT IGNORE INTO users (id, community_id, name, email, phone, password, role, status, created_at, updated_at) VALUES
-(1, NULL, 'System Admin',     'admin@test.com',       '+256 700 000 001', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'admin',   'active', NOW(), NOW()),
-(2, NULL, 'Alice Client',     'client@test.com',      '+256 700 000 002', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client',  'active', NOW(), NOW()),
-(3, 1,    'Bob Worker',       'worker@test.com',      '+256 700 000 003', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker',  'active', NOW(), NOW()),
-(5, NULL, 'New Client',       'newclient@test.com',   '+256 700 000 005', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client',  'active', NOW(), NOW()),
-(7, 3,    'Anita Norah',      'anita@test.com',       '+256 700 000 007', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker',  'active', NOW(), NOW());
+-- users (37)
+INSERT IGNORE INTO users (id,community_id,name,email,phone,password,role,status,created_at,updated_at) VALUES
+(1, NULL, 'System Admin', 'admin@test.com', '+256 700 000 001', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'admin', 'active', '2025-10-21 09:05:22', '2025-10-21 09:05:22'),
+(2, NULL, 'Alice Client', 'client@test.com', '+256 700 000 002', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2025-11-18 08:28:18', '2025-11-18 08:28:18'),
+(3, '1', 'Bob Worker', 'worker@test.com', '+256 700 000 003', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-12-15 13:54:59', '2025-12-15 13:54:59'),
+(5, NULL, 'New Client', 'newclient@test.com', '+256 700 000 005', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-02-20 07:01:24', '2026-02-20 07:01:24'),
+(7, '3', 'Anita Norah', 'anita@test.com', '+256 700 000 007', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-04-12 08:04:31', '2026-04-12 08:04:31'),
+(11, '2', 'Ssegawa Ssewanyana', 'ssegawa.ssewanyana.78@gmail.com', '+256 74 117 8397', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-08-26 13:28:17', '2026-08-26 13:28:17'),
+(12, '3', 'Nantongo Katongole', 'nantongo.katongole.89@gmail.com', '+256 76 184 5564', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-09-08 11:34:30', '2025-09-08 11:34:30'),
+(13, '4', 'Ouma Katongole', 'ouma.katongole.37@gmail.com', '+256 77 249 7047', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-10-01 10:18:23', '2025-10-01 10:18:23'),
+(14, '1', 'Ssemanda Masiko', 'ssemanda.masiko.21@gmail.com', '+256 70 388 5558', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-11-09 11:34:43', '2025-11-09 11:34:43'),
+(15, '5', 'Okoth Baguma', 'okoth.baguma.23@gmail.com', '+256 71 237 2458', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-12-12 18:14:46', '2025-12-12 18:14:46'),
+(16, '3', 'Naluyima Adong', 'naluyima.adong.29@gmail.com', '+256 71 844 7033', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-01-06 18:46:43', '2026-01-06 18:46:43'),
+(17, '1', 'Charles Opio', 'charles.opio.18@gmail.com', '+256 74 828 7093', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-02-09 14:12:47', '2026-02-09 14:12:47'),
+(18, '1', 'Ndagire Masiko', 'ndagire.masiko.93@gmail.com', '+256 75 561 3817', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-03-24 17:04:41', '2026-03-24 17:04:41'),
+(19, '5', 'Apio Serwadda', 'apio.serwadda.25@gmail.com', '+256 99 708 0671', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-04-20 15:50:51', '2026-04-20 15:50:51'),
+(20, '2', 'Patrick Kyambadde', 'patrick.kyambadde.61@gmail.com', '+256 76 549 6277', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-05-18 12:03:05', '2026-05-18 12:03:05'),
+(21, '4', 'Namuli Lwanga', 'namuli.lwanga.54@gmail.com', '+256 70 959 1325', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-06-18 17:46:40', '2026-06-18 17:46:40'),
+(22, '5', 'Ochieng Okoth', 'ochieng.okoth.26@gmail.com', '+256 77 739 4450', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-07-19 10:57:11', '2026-07-19 10:57:11'),
+(23, '2', 'Ssemwogerere Nangobi', 'ssemwogerere.nangobi.38@gmail.com', '+256 78 841 5138', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-08-14 07:45:44', '2026-08-14 07:45:44'),
+(24, '1', 'Namakula Babirye', 'namakula.babirye.44@gmail.com', '+256 78 682 3420', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-09-02 18:56:49', '2025-09-02 18:56:49'),
+(25, '4', 'Aisha Atim', 'aisha.atim.35@gmail.com', '+256 72 876 5796', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-10-19 11:55:37', '2025-10-19 11:55:37'),
+(26, '1', 'Nakanwagi Babirye', 'nakanwagi.babirye.12@gmail.com', '+256 72 727 9621', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-11-22 09:51:15', '2025-11-22 09:51:15'),
+(27, '2', 'Moses Ayaa', 'moses.ayaa.56@gmail.com', '+256 99 444 0963', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2025-12-08 12:34:07', '2025-12-08 12:34:07'),
+(28, '1', 'Ssentongo Nsubuga', 'ssentongo.nsubuga.11@gmail.com', '+256 71 565 9650', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-01-17 17:55:46', '2026-01-17 17:55:46'),
+(29, '5', 'Deusdedit Kaggwa', 'deusdedit.kaggwa.67@gmail.com', '+256 74 163 5224', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-02-10 17:56:21', '2026-02-10 17:56:21'),
+(30, '3', 'Namugga Mulumba', 'namugga.mulumba.78@gmail.com', '+256 70 922 6972', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-03-21 12:48:07', '2026-03-21 12:48:07'),
+(31, '2', 'Nakalyango Ochieng', 'nakalyango.ochieng.94@gmail.com', '+256 70 486 7452', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-04-25 12:45:22', '2026-04-25 12:45:22'),
+(32, '2', 'Ssemanda Gumisiriza', 'ssemanda.gumisiriza.37@gmail.com', '+256 77 313 7526', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'worker', 'active', '2026-05-07 14:31:46', '2026-05-07 14:31:46'),
+(33, '4', 'Mukasa Ssemakula', 'mukasa.ssemakula.91@gmail.com', '+256 76 266 7681', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-06-27 17:32:58', '2026-06-27 17:32:58'),
+(34, '4', 'Nalwoga Baluku', 'nalwoga.baluku.78@gmail.com', '+256 74 116 9102', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-07-23 08:51:22', '2026-07-23 08:51:22'),
+(35, '1', 'Ivan Bukenya', 'ivan.bukenya.81@gmail.com', '+256 72 987 7072', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-08-15 07:18:46', '2026-08-15 07:18:46'),
+(36, '3', 'Kizza Ngobi', 'kizza.ngobi.32@gmail.com', '+256 78 523 9287', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2025-09-19 17:32:44', '2025-09-19 17:32:44'),
+(37, '5', 'Nalwoga Nalubega', 'nalwoga.nalubega.62@gmail.com', '+256 74 610 0955', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2025-10-17 08:50:12', '2025-10-17 08:50:12'),
+(38, '3', 'Shafic Nalumansi', 'shafic.nalumansi.13@gmail.com', '+256 99 368 9574', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2025-11-16 11:45:26', '2025-11-16 11:45:26'),
+(39, '5', 'Kizza Namutebi', 'kizza.namutebi.63@gmail.com', '+256 72 661 7374', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2025-12-16 13:49:06', '2025-12-16 13:49:06'),
+(40, '3', 'Emmanuel Ayaa', 'emmanuel.ayaa.52@gmail.com', '+256 99 137 1828', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-01-01 08:02:47', '2026-01-01 08:02:47'),
+(41, '3', 'Isaac Ochieng', 'isaac.ochieng.44@gmail.com', '+256 78 658 8313', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-02-27 12:48:39', '2026-02-27 12:48:39'),
+(42, '3', 'Nantongo Mbabazi', 'nantongo.mbabazi.38@gmail.com', '+256 78 444 7620', '$2y$12$F3a4jNprn2IFCEMnC5OxWOHOwnxVkPhYE6u8rQM3YnQih52A2fe1O', 'client', 'active', '2026-03-18 12:20:21', '2026-03-18 12:20:21');
 
--- Profile records for the demo accounts
-INSERT IGNORE INTO profiles (user_id, bio, address, created_at, updated_at) VALUES
-(1, 'Platform administrator for the Community Task Management System.', 'Banda, Nakawa Division', NOW(), NOW()),
-(2, 'Hires trusted local workers for home and business tasks.', 'Banda, Nakawa Division', NOW(), NOW()),
-(3, 'Experienced cleaner and handyman with over 3 years of local work.', 'Banda Zone B1', NOW(), NOW()),
-(5, 'Posts jobs on behalf of the community.', 'Banda, Nakawa Division', NOW(), NOW()),
-(7, 'Boda rider with a valid stage permit covering Banda and Nakawa routes.', 'Banda Zone B3', NOW(), NOW());
+-- profiles (37)
+INSERT IGNORE INTO profiles (user_id,bio,address,national_id,avatar,created_at,updated_at) VALUES
+(1, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM633615S', NULL, '2025-10-25 09:39:07', '2025-10-25 09:39:07'),
+(2, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM775697A', NULL, '2025-11-22 14:29:03', '2025-11-22 14:29:03'),
+(3, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM873055B', NULL, '2025-12-22 18:31:56', '2025-12-22 18:31:56'),
+(5, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM718497N', NULL, '2026-02-16 12:12:36', '2026-02-16 12:12:36'),
+(7, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM206778A', NULL, '2026-04-02 14:50:09', '2026-04-02 14:50:09'),
+(11, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM769485S', NULL, '2026-08-17 13:12:12', '2026-08-17 13:12:12'),
+(12, 'Hires vetted local workers for home, business and community tasks in Banda.', 'Banda, Nakawa Division', 'CM386317N', NULL, '2025-09-26 09:20:27', '2025-09-26 09:20:27'),
+(13, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM293048O', NULL, '2025-10-12 07:50:30', '2025-10-12 07:50:30'),
+(14, 'Trusted local worker offering reliable services across Banda Parish.', 'Banda, Nakawa Division', 'CM653278S', NULL, '2025-11-21 08:30:29', '2025-11-21 08:30:29'),
+(15, 'Trusted local worker offering reliable services across Banda Parish.', 'Banda, Nakawa Division', 'CM831378O', NULL, '2025-12-21 10:31:17', '2025-12-21 10:31:17'),
+(16, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM668559N', NULL, '2026-01-03 17:18:51', '2026-01-03 17:18:51'),
+(17, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM906067C', NULL, '2026-02-07 18:24:05', '2026-02-07 18:24:05'),
+(18, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM720702N', NULL, '2026-03-21 15:28:35', '2026-03-21 15:28:35'),
+(19, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM283798A', NULL, '2026-04-14 15:21:39', '2026-04-14 15:21:39'),
+(20, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM639346P', NULL, '2026-05-10 16:32:09', '2026-05-10 16:32:09'),
+(21, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM199156N', NULL, '2026-06-23 07:48:26', '2026-06-23 07:48:26'),
+(22, 'Hires vetted local workers for home, business and community tasks in Banda.', 'Banda, Nakawa Division', 'CM665451O', NULL, '2026-07-14 12:36:15', '2026-07-14 12:36:15'),
+(23, 'Trusted local worker offering reliable services across Banda Parish.', 'Banda, Nakawa Division', 'CM445944S', NULL, '2026-08-15 14:34:04', '2026-08-15 14:34:04'),
+(24, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM435941N', NULL, '2025-09-03 15:28:14', '2025-09-03 15:28:14'),
+(25, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM945782A', NULL, '2025-10-15 13:31:40', '2025-10-15 13:31:40'),
+(26, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM197526N', NULL, '2025-11-21 08:25:37', '2025-11-21 08:25:37'),
+(27, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM822807M', NULL, '2025-12-25 16:14:56', '2025-12-25 16:14:56'),
+(28, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM585627S', NULL, '2026-01-06 18:46:04', '2026-01-06 18:46:04'),
+(29, 'Hires vetted local workers for home, business and community tasks in Banda.', 'Banda, Nakawa Division', 'CM922079D', NULL, '2026-02-21 14:47:41', '2026-02-21 14:47:41'),
+(30, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM291099N', NULL, '2026-03-25 11:22:50', '2026-03-25 11:22:50'),
+(31, 'Trusted local worker offering reliable services across Banda Parish.', 'Banda, Nakawa Division', 'CM816332N', NULL, '2026-04-14 13:56:10', '2026-04-14 13:56:10'),
+(32, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM668536S', NULL, '2026-05-22 10:49:27', '2026-05-22 10:49:27'),
+(33, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM654447M', NULL, '2026-06-21 18:03:38', '2026-06-21 18:03:38'),
+(34, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM635780N', NULL, '2026-07-22 17:57:49', '2026-07-22 17:57:49'),
+(35, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM265394I', NULL, '2026-08-15 07:14:41', '2026-08-15 07:14:41'),
+(36, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM580979K', NULL, '2025-09-15 07:21:27', '2025-09-15 07:21:27'),
+(37, 'Focused on delivering quality service to households and small businesses in the area.', 'Banda, Nakawa Division', 'CM954853N', NULL, '2025-10-05 15:45:20', '2025-10-05 15:45:20'),
+(38, 'Trusted local worker offering reliable services across Banda Parish.', 'Banda, Nakawa Division', 'CM133608S', NULL, '2025-11-09 14:34:48', '2025-11-09 14:34:48'),
+(39, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM256439K', NULL, '2025-12-03 17:29:59', '2025-12-03 17:29:59'),
+(40, 'A dedicated community member of Banda, Nakawa Division, ready to serve clients and workers alike.', 'Banda, Nakawa Division', 'CM705760E', NULL, '2026-01-17 11:30:29', '2026-01-17 11:30:29'),
+(41, 'A proactive member of the Banda community interested in connecting jobs with local talent.', 'Banda, Nakawa Division', 'CM323752I', NULL, '2026-02-10 10:30:43', '2026-02-10 10:30:43'),
+(42, 'Hires vetted local workers for home, business and community tasks in Banda.', 'Banda, Nakawa Division', 'CM984580N', NULL, '2026-03-22 10:29:22', '2026-03-22 10:29:22');
 
--- Worker profiles for the demo workers
-INSERT IGNORE INTO worker_profiles (user_id, availability_status, experience_years, hourly_rate, verification_status, verified_at, created_at, updated_at) VALUES
-(3, 'available', 3, 10000.00, 'verified', NOW(), NOW(), NOW()),
-(7, 'available', 2, 0.00, 'verified', NOW(), NOW(), NOW());
+-- worker_profiles (24)
+INSERT IGNORE INTO worker_profiles (user_id,availability_status,experience_years,hourly_rate,portfolio_url,verification_status,verified_at,created_at,updated_at) VALUES
+(3, 'busy', 5, NULL, 'https://portfolio.example.com/w3', 'verified', DATE_ADD('2025-12-24 12:04:17', INTERVAL 9 DAY), '2025-12-24 12:04:17', '2025-12-24 12:04:17'),
+(7, 'available', 4, 9766.00, 'https://portfolio.example.com/w7', 'verified', NULL, '2026-04-18 11:43:09', '2026-04-18 11:43:09'),
+(11, 'available', 4, 14511.00, 'https://portfolio.example.com/w11', 'pending', NULL, '2026-08-05 17:51:09', '2026-08-05 17:51:09'),
+(12, 'available', 8, 10223.00, 'https://portfolio.example.com/w12', 'verified', DATE_ADD('2025-09-01 18:47:19', INTERVAL 13 DAY), '2025-09-01 18:47:19', '2025-09-01 18:47:19'),
+(13, 'available', 3, 13944.00, 'https://portfolio.example.com/w13', 'verified', DATE_ADD('2025-10-03 16:42:16', INTERVAL 7 DAY), '2025-10-03 16:42:16', '2025-10-03 16:42:16'),
+(14, 'busy', 1, 8595.00, 'https://portfolio.example.com/w14', 'verified', NULL, '2025-11-13 18:16:08', '2025-11-13 18:16:08'),
+(15, 'available', 8, NULL, 'https://portfolio.example.com/w15', 'pending', DATE_ADD('2025-12-19 07:35:15', INTERVAL 12 DAY), '2025-12-19 07:35:15', '2025-12-19 07:35:15'),
+(16, 'busy', 3, NULL, 'https://portfolio.example.com/w16', 'verified', DATE_ADD('2026-01-12 07:17:48', INTERVAL 18 DAY), '2026-01-12 07:17:48', '2026-01-12 07:17:48'),
+(17, 'available', 8, 6279.00, 'https://portfolio.example.com/w17', 'verified', DATE_ADD('2026-02-10 14:37:08', INTERVAL 10 DAY), '2026-02-10 14:37:08', '2026-02-10 14:37:08'),
+(18, 'available', 9, 6145.00, 'https://portfolio.example.com/w18', 'verified', NULL, '2026-03-12 09:20:12', '2026-03-12 09:20:12'),
+(19, 'available', 10, 7376.00, 'https://portfolio.example.com/w19', 'verified', NULL, '2026-04-26 14:37:04', '2026-04-26 14:37:04'),
+(20, 'available', 4, 7757.00, 'https://portfolio.example.com/w20', 'pending', DATE_ADD('2026-05-12 15:22:27', INTERVAL 14 DAY), '2026-05-12 15:22:27', '2026-05-12 15:22:27'),
+(21, 'available', 7, NULL, 'https://portfolio.example.com/w21', 'verified', DATE_ADD('2026-06-07 08:06:14', INTERVAL 3 DAY), '2026-06-07 08:06:14', '2026-06-07 08:06:14'),
+(22, 'available', 10, NULL, 'https://portfolio.example.com/w22', 'verified', NULL, '2026-07-10 09:15:19', '2026-07-10 09:15:19'),
+(23, 'available', 10, 7246.00, 'https://portfolio.example.com/w23', 'verified', DATE_ADD('2026-08-08 09:20:10', INTERVAL 2 DAY), '2026-08-08 09:20:10', '2026-08-08 09:20:10'),
+(24, 'available', 3, 12344.00, 'https://portfolio.example.com/w24', 'verified', DATE_ADD('2025-09-18 14:11:58', INTERVAL 8 DAY), '2025-09-18 14:11:58', '2025-09-18 14:11:58'),
+(25, 'busy', 2, 14166.00, 'https://portfolio.example.com/w25', 'verified', DATE_ADD('2025-10-22 11:06:45', INTERVAL 18 DAY), '2025-10-22 11:06:45', '2025-10-22 11:06:45'),
+(26, 'available', 3, 10814.00, 'https://portfolio.example.com/w26', 'verified', DATE_ADD('2025-11-25 10:47:24', INTERVAL 12 DAY), '2025-11-25 10:47:24', '2025-11-25 10:47:24'),
+(27, 'available', 4, 7746.00, 'https://portfolio.example.com/w27', 'verified', NULL, '2025-12-13 08:39:22', '2025-12-13 08:39:22'),
+(28, 'available', 3, NULL, 'https://portfolio.example.com/w28', 'pending', NULL, '2026-01-09 16:29:41', '2026-01-09 16:29:41'),
+(29, 'available', 9, 11510.00, 'https://portfolio.example.com/w29', 'verified', DATE_ADD('2026-02-24 07:18:21', INTERVAL 3 DAY), '2026-02-24 07:18:21', '2026-02-24 07:18:21'),
+(30, 'available', 6, 5759.00, 'https://portfolio.example.com/w30', 'verified', NULL, '2026-03-15 13:56:58', '2026-03-15 13:56:58'),
+(31, 'available', 6, 11205.00, 'https://portfolio.example.com/w31', 'verified', NULL, '2026-04-12 10:20:18', '2026-04-12 10:20:18'),
+(32, 'available', 6, 14538.00, 'https://portfolio.example.com/w32', 'pending', DATE_ADD('2026-05-02 16:19:46', INTERVAL 9 DAY), '2026-05-02 16:19:46', '2026-05-02 16:19:46');
 
--- -------------------------------------------------------------
--- 4. Organisations that advertise jobs in and around Banda
--- -------------------------------------------------------------
-INSERT IGNORE INTO organizations (id, name, sector, location, contact_person, phone, email, website, status, created_at) VALUES
-(1, 'St. Paul Banda Church of Uganda', 'School & Church', 'Banda Hill, near St. Paul Banda Primary School', 'Reverend Ssentongo David', '+256 700 112 233', 'office@stpaulbanda.org', 'https://stpaulbanda.org', 'active', NOW()),
-(2, 'Reach Out Mbuya', 'NGO', 'Mbuya Hill, Banda Parish, Kinawataka-Mbuya', 'Sr. Grace Nabirye', '+256 772 445 566', 'jobs@reachoutmbuya.org', 'https://reachoutmbuya.org', 'active', NOW()),
-(3, 'Banda Market Vendors Association', 'Market Association', 'Banda Market, Banda Zone B5', 'Chairperson Fatuma Nakanwagi', '+256 755 778 899', 'bandamarket@ctms.ug', NULL, 'active', NOW()),
-(4, 'Banda Youth Emyooga Group', 'Community Group', 'Banda Community Hall, Banda Zone B2', 'Ndugwa Stephen', '+256 783 990 011', 'bandayouth.emyooga@gmail.com', NULL, 'active', NOW()),
-(5, 'KCCA Nakawa Division', 'Local Government', 'Nakawa Division Offices, Kampala-Jinja Road', 'Division Town Clerk', '+256 414 550 000', 'nakawa@kcca.go.ug', 'https://www.kcca.go.ug', 'active', NOW()),
-(6, 'Banda Boda Stage (Zone B3)', 'Transport Cooperative', 'Boda Stage, Banda Zone B3, Kampala-Jinja Highway', 'Stage Chairperson Musa Kigozi', '+256 701 223 344', 'bandabodab3@gmail.com', NULL, 'active', NOW()),
-(7, 'Kyambogo Estates Residents Association', 'Landlords & Tenants', 'Kyambogo Estates, Banda Parish', 'Mukasa Joseph', '+256 770 556 677', 'kera@ctms.ug', NULL, 'active', NOW()),
-(8, 'Kiwatule Joint Landlords & Tenants', 'Landlords & Tenants', 'Kiwatule, bordering Banda to the north', 'Mama Prossy Nanyonga', '+256 782 889 900', 'kiwatulejlt@ctms.ug', NULL, 'active', NOW());
+-- skills (18)
+INSERT IGNORE INTO skills (id,name,created_at) VALUES
+(1, 'Cleaning', NOW()),
+(2, 'Plumbing', NOW()),
+(3, 'Electrical wiring', NOW()),
+(4, 'Painting', NOW()),
+(5, 'Carpentry', NOW()),
+(6, 'Landscaping', NOW()),
+(7, 'Bricklaying', NOW()),
+(8, 'Cooking', NOW()),
+(9, 'Child care', NOW()),
+(10, 'Elderly care', NOW()),
+(11, 'Motorcycle riding', NOW()),
+(12, 'Security guarding', NOW()),
+(13, 'Tutoring', NOW()),
+(14, 'Computer literacy', NOW()),
+(15, 'Sales & customer service', NOW()),
+(16, 'Welding', NOW()),
+(17, 'Tailoring', NOW()),
+(18, 'Driving', NOW());
 
--- -------------------------------------------------------------
--- 5. Job announcements posted on the Banda community notice board
--- -------------------------------------------------------------
-INSERT IGNORE INTO announcements (id, title, body, type, status, published_at, created_at) VALUES
-(1, 'New job: Boda delivery riders wanted (Banda Zone B3)', 'Banda Boda Stage needs 5 reliable riders for grocery and package deliveries across Banda and Nakawa Division. Daily earnings average UGX 15,000 - 25,000. Must own or access a roadworthy motorcycle and hold a valid permit.', 'opportunity', 'published', NOW(), NOW()),
-(2, 'Holiday tutoring volunteers needed at St. Paul Banda Primary School', 'St. Paul Banda Church of Uganda invites job seekers with teaching skills to volunteer for holiday reading and numeracy classes for 60 pupils. Breakfast and lunch provided. A great chance for new graduates to gain experience and references.', 'training', 'published', NOW(), NOW()),
-(3, 'Reach Out Mbuya home-care assistants recruitment drive', 'Reach Out Mbuya is recruiting 10 community home-care assistants to support elderly and sick residents in Banda, Mbuya and Kinawataka. 6-month paid contract, UGX 280,000 per month, training provided before deployment.', 'announcement', 'published', NOW(), NOW()),
-(4, 'Banda Market weekly clean-up crews', 'The Banda Market Vendors Association contracts weekly clean-up crews every Wednesday and Saturday morning. Payment of UGX 8,000 per hour paid on the spot. Apply online with your CV or application letter.', 'opportunity', 'published', NOW(), NOW());
+-- worker_skills (~32)
+INSERT IGNORE INTO worker_skills (worker_id,skill_id) VALUES
+(29, 4),
+(13, 8),
+(26, 8),
+(18, 17),
+(25, 8),
+(3, 14),
+(31, 16),
+(28, 2),
+(23, 11),
+(30, 9),
+(18, 10),
+(11, 15),
+(23, 14),
+(20, 18),
+(15, 4),
+(14, 17),
+(32, 14),
+(28, 14),
+(17, 10),
+(17, 18),
+(29, 11),
+(30, 2),
+(22, 10),
+(20, 16),
+(15, 8),
+(24, 6),
+(32, 12),
+(13, 16),
+(7, 8),
+(27, 12),
+(17, 5),
+(12, 11);
 
--- -------------------------------------------------------------
--- 6. Realistic job adverts (tasks) - qualifications, skills,
---    age bracket, paid/volunteer, pay rate and period
--- -------------------------------------------------------------
-INSERT INTO tasks (client_id, category_id, community_id, organization_id, title, description,
-  budget, job_type, pay_rate, pay_period, qualifications, required_skills, min_age, max_age,
-  currency, location, latitude, longitude, due_at, status, approval_status, created_at)
-SELECT 5, 1, 1, 3, 'Market cleaning crew (2 days, immediate)', 'Clean the market stalls, aisles and drainage channels of Banda Market ahead of the weekend trade. Tools and gloves provided. Work in a team of four under the market supervisor. Payment is per hour and paid on the spot by the association.',
-  16000.00, 'paid', 8000.00, 'per_hour', 'No formal qualifications required; must be physically fit and able to work from 7:00am. Previous cleaning or market work is an added advantage. Candidates aged 18-40 preferred per community guidelines.',
-  'Cleaning, team work, physical fitness', 18, 40, 'UGX', 'Banda Market, Banda Zone B5', 0.3320580, 32.6092470, DATE_ADD(NOW(), INTERVAL 3 DAY), 'open', 'approved', NOW()
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Market cleaning crew (2 days, immediate)');
+-- organizations (15)
+INSERT IGNORE INTO organizations (id,name,sector,location,contact_person,phone,email,website,status,created_at,updated_at) VALUES
+(1, 'St. Paul Banda Church of Uganda', 'School & Church', 'Banda Hill, near St. Paul Banda Primary School', 'Reverend Ssentongo David', '+256 700 112 233', 'office@stpaulbanda.org', 'https://stpaulbanda.org', 'active', NOW(), NOW()),
+(2, 'Reach Out Mbuya', 'NGO', 'Mbuya Hill, Banda Parish, Kinawataka-Mbuya', 'Sr. Grace Nabirye', '+256 772 445 566', 'jobs@reachoutmbuya.org', 'https://reachoutmbuya.org', 'active', NOW(), NOW()),
+(3, 'Banda Market Vendors Association', 'Market Association', 'Banda Market, Banda Zone B5', 'Chairperson Fatuma Nakanwagi', '+256 755 778 899', 'bandamarket@ctms.ug', NULL, 'active', NOW(), NOW()),
+(4, 'Banda Youth Emyooga Group', 'Community Group', 'Banda Community Hall, Banda Zone B2', 'Ndugwa Stephen', '+256 783 990 011', 'bandayouth.emyooga@gmail.com', NULL, 'active', NOW(), NOW()),
+(5, 'KCCA Nakawa Division', 'Local Government', 'Nakawa Division Offices, Kampala-Jinja Road', 'Division Town Clerk', '+256 414 550 000', 'nakawa@kcca.go.ug', 'https://www.kcca.go.ug', 'active', NOW(), NOW()),
+(6, 'Banda Boda Stage (Zone B3)', 'Transport Cooperative', 'Boda Stage, Banda Zone B3, Kampala-Jinja Highway', 'Stage Chairperson Musa Kigozi', '+256 701 223 344', 'bandabodab3@gmail.com', NULL, 'active', NOW(), NOW()),
+(7, 'Kyambogo Estates Residents Association', 'Landlords & Tenants', 'Kyambogo Estates, Banda Parish', 'Mukasa Joseph', '+256 770 556 677', 'kera@ctms.ug', NULL, 'active', NOW(), NOW()),
+(8, 'Kiwatule Joint Landlords & Tenants', 'Landlords & Tenants', 'Kiwatule, bordering Banda to the north', 'Mama Prossy Nanyonga', '+256 782 889 900', 'kiwatulejlt@ctms.ug', NULL, 'active', NOW(), NOW()),
+(9, 'Banda Joint Savings Group', 'Village Savings & Loans', 'Banda Community Hall, Banda Zone B2', 'Treasurer Nakato Joyce', '+256 785 123 456', 'bandasavings@gmail.com', NULL, 'active', NOW(), NOW()),
+(10, 'St. John Banda Secondary School', 'Education', 'Banda Hill, Nakawa Division', 'Head Teacher Mrs. Namukasa', '+256 772 000 222', 'office@stjohnbanda.sc.ug', NULL, 'active', NOW(), NOW()),
+(11, 'Banda Health Centre III', 'Health', 'Banda Zone B4, Nakawa Division', 'Centre In-Charge Sr. Achieng', '+256 700 555 777', 'bandahc3@health.go.ug', NULL, 'active', NOW(), NOW()),
+(12, 'Mama Kits Building Supplies', 'Hardware & Construction', 'Kampala-Jinja Highway, Banda Zone B5', 'Proprietor Okello Peter', '+256 755 321 654', 'mamakits@gmail.com', NULL, 'active', NOW(), NOW()),
+(13, 'Banda Women Craft Cooperative', 'Community Group', 'Banda Zone B1, near the parish office', 'Chairperson Namuli Sarah', '+256 702 987 654', 'bandawomencrafts@gmail.com', NULL, 'active', NOW(), NOW()),
+(14, 'Kira Town Council', 'Local Government', 'Kira Road, Wakiso (serving the Banda border)', 'Town Clerk', '+256 414 660 000', 'info@kira.go.ug', NULL, 'active', NOW(), NOW()),
+(15, 'St. Bakhita Homecare Agency', 'Private Agency', 'Banda Zone B3, Nakawa Division', 'Manager Sr. Kevin Nabirye', '+256 774 555 888', 'jobs@stbakhita.ug', NULL, 'active', NOW(), NOW());
 
-INSERT INTO tasks (client_id, category_id, community_id, organization_id, title, description,
-  budget, job_type, pay_rate, pay_period, qualifications, required_skills, min_age, max_age,
-  currency, location, latitude, longitude, due_at, status, approval_status, created_at)
-SELECT 5, 6, 1, 2, 'Home-care assistant (elderly support), Mbuya', 'Reach Out Mbuya needs a caring home-care assistant for home visits to elderly residents in Banda and Mbuya. Duties: bathing support, medication reminders, light cooking and companionship. 6-month contract, full training provided before deployment.',
-  280000.00, 'paid', 280000.00, 'per_month', 'Primary leaving certificate minimum; certificate in nursing, home care or first aid is an advantage. Must be trustworthy, patient and able to keep records. Female candidates encouraged. Age 18-35.',
-  'Home care, first aid, cooking, record keeping', 18, 35, 'UGX', 'Reach Out Mbuya, Kinawataka-Mbuya', 0.3237120, 32.6118790, DATE_ADD(NOW(), INTERVAL 10 DAY), 'open', 'approved', NOW()
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Home-care assistant (elderly support), Mbuya');
+-- announcements (10)
+INSERT IGNORE INTO announcements (id,title,body,type,status,published_at,created_at,updated_at) VALUES
+(1, 'New job: Boda delivery riders wanted (Banda Zone B3)', 'Banda Boda Stage needs 5 reliable riders for grocery and package deliveries across Banda and Nakawa Division. Daily earnings average UGX 15,000 - 25,000. Must own or access a roadworthy motorcycle and hold a valid permit.', 'opportunity', 'published', DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 19 DAY), DATE_SUB(NOW(), INTERVAL 31 DAY)),
+(2, 'Holiday tutoring volunteers needed at St. Paul Banda Primary School', 'St. Paul Banda Church of Uganda invites job seekers with teaching skills to volunteer for holiday reading and numeracy classes for 60 pupils. Breakfast and lunch provided.', 'training', 'published', DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 7 DAY), DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(3, 'Reach Out Mbuya home-care assistants recruitment drive', 'Reach Out Mbuya is recruiting 10 community home-care assistants to support elderly and sick residents in Banda, Mbuya and Kinawataka. 6-month paid contract, UGX 280,000 per month.', 'announcement', 'published', DATE_SUB(NOW(), INTERVAL 23 DAY), DATE_SUB(NOW(), INTERVAL 24 DAY), DATE_SUB(NOW(), INTERVAL 16 DAY)),
+(4, 'Banda Market weekly clean-up crews', 'The Banda Market Vendors Association contracts weekly clean-up crews every Wednesday and Saturday morning. Payment of UGX 8,000 per hour paid on the spot.', 'opportunity', 'published', DATE_SUB(NOW(), INTERVAL 11 DAY), DATE_SUB(NOW(), INTERVAL 23 DAY), DATE_SUB(NOW(), INTERVAL 22 DAY)),
+(5, 'Water supply maintenance schedule for Banda zones', 'KCCA Nakawa Division will carry out scheduled water supply maintenance across Banda zones next week. Community members are advised to store water in advance.', 'notice', 'published', DATE_SUB(NOW(), INTERVAL 16 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(6, 'Village savings groups open for new members', 'Banda Joint Savings Group welcomes new members every first Saturday of the month at Banda Community Hall. Monthly saving of UGX 5,000 and above.', 'announcement', 'published', DATE_SUB(NOW(), INTERVAL 16 DAY), DATE_SUB(NOW(), INTERVAL 17 DAY), DATE_SUB(NOW(), INTERVAL 29 DAY)),
+(7, 'Free adult literacy classes at Banda Community Hall', 'Adult literacy classes in Luganda and English start every Tuesday and Thursday 5:00pm - 7:00pm. No registration fee.', 'training', 'published', DATE_SUB(NOW(), INTERVAL 29 DAY), DATE_SUB(NOW(), INTERVAL 7 DAY), DATE_SUB(NOW(), INTERVAL 23 DAY)),
+(8, 'Street lighting upgrade in Banda Zone B2', 'KCCA will upgrade street lighting along the main route through Banda Zone B2. Residents are encouraged to report faulty lamps through the platform.', 'notice', 'published', DATE_SUB(NOW(), INTERVAL 14 DAY), DATE_SUB(NOW(), INTERVAL 27 DAY), DATE_SUB(NOW(), INTERVAL 25 DAY)),
+(9, 'Market day revised to Wednesdays and Saturdays', 'Following trader consultations, the Banda Market association has revised market days. Sellers and buyers should plan accordingly.', 'announcement', 'published', DATE_SUB(NOW(), INTERVAL 11 DAY), DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(10, 'Community clean-up campaign this Saturday', 'Join the community clean-up campaign starting 7:00am at Banda Market. Gloves and bags provided; volunteers receive lunch.', 'event', 'published', DATE_SUB(NOW(), INTERVAL 19 DAY), DATE_SUB(NOW(), INTERVAL 29 DAY), DATE_SUB(NOW(), INTERVAL 15 DAY));
 
-INSERT INTO tasks (client_id, category_id, community_id, organization_id, title, description,
-  budget, job_type, pay_rate, pay_period, qualifications, required_skills, min_age, max_age,
-  currency, location, latitude, longitude, due_at, status, approval_status, created_at)
-SELECT 5, 9, 1, 6, 'Boda delivery rider (Banda Zone B3)', 'Deliver groceries, documents and packages within Banda and Nakawa Division. Own or have access to a roadworthy motorcycle. Riders keep 100% of delivery fees; the stage board deducts a small platform commission of 5% on completed deliveries.',
-  15000.00, 'paid', 15000.00, 'per_day', 'Valid riding permit and motorcycle with a valid permit. Good knowledge of Banda and Nakawa Division routes. Trustworthy and sober. Age 18-40.',
-  'Riding, navigation, punctuality', 18, 40, 'UGX', 'Banda Boda Stage, Banda Zone B3', 0.3342820, 32.6051270, DATE_ADD(NOW(), INTERVAL 7 DAY), 'open', 'approved', NOW()
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Boda delivery rider (Banda Zone B3)');
+-- tasks (40)
+INSERT IGNORE INTO tasks (id,client_id,assigned_worker_id,category_id,community_id,organization_id,title,description,budget,job_type,pay_rate,pay_period,qualifications,required_skills,min_age,max_age,currency,location,latitude,longitude,due_at,status,approval_status,completed_at,created_at,updated_at) VALUES
+(1,5,NULL,1,1,'3','Market cleaning crew (2 days, immediate)','Clean the market stalls, aisles and drainage channels of Banda Market ahead of the weekend trade. Tools and gloves provided. Work in a team of four under the market supervisor. Payment is per hour and paid on the spot by the association.',16000.00,'paid',8000.00,'per_hour','No formal qualifications required; must be physically fit and able to work from 7:00am. Previous cleaning or market work is an added advantage.','Cleaning, team work, physical fitness',18,45,'UGX','Banda Market, Banda Zone B5',0.3320580,32.6092470,DATE_ADD('2026-07-15 10:50:06', INTERVAL 3 DAY),'open','approved',NULL,'2026-07-15 10:50:06','2026-07-15 10:50:06'),
+(2,5,NULL,6,1,'2','Home-care assistant (elderly support), Mbuya','Reach Out Mbuya needs a caring home-care assistant for home visits to elderly residents in Banda and Mbuya. Duties: bathing support, medication reminders, light cooking and companionship. 6-month contract, full training provided before deployment.',280000.00,'paid',280000.00,'per_month','Primary leaving certificate minimum; certificate in nursing, home care or first aid is an advantage.','Home care, first aid, cooking, record keeping',18,45,'UGX','Reach Out Mbuya, Kinawataka-Mbuya',0.3237120,32.6118790,DATE_ADD('2026-08-11 18:21:16', INTERVAL 10 DAY),'open','approved',NULL,'2026-08-11 18:21:16','2026-08-11 18:21:16'),
+(3,5,NULL,9,1,'6','Boda delivery rider (Banda Zone B3)','Deliver groceries, documents and packages within Banda and Nakawa Division. Own or have access to a roadworthy motorcycle.',15000.00,'paid',15000.00,'per_day','Valid riding permit and motorcycle with a valid permit. Good knowledge of Banda and Nakawa Division routes.','Riding, navigation, punctuality',18,45,'UGX','Banda Boda Stage, Banda Zone B3',0.3342820,32.6051270,DATE_ADD('2026-07-22 18:57:46', INTERVAL 7 DAY),'open','approved',NULL,'2026-07-22 18:57:46','2026-07-22 18:57:46'),
+(4,2,NULL,2,1,'7','Plumber needed - burst pipe at Kyambogo Estates','A landlord in Kyambogo Estates needs a plumber to replace a burst pipe and install a new water tank connector in a 4-unit rental block. Materials supplied by the owner.',120000.00,'paid',120000.00,'lump_sum','At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools.','Pipe fitting, tank installation, tool handling',18,45,'UGX','Kyambogo Estates, Banda Parish',0.3444550,32.6074320,DATE_ADD('2026-08-05 17:18:08', INTERVAL 5 DAY),'open','approved',NULL,'2026-08-05 17:18:08','2026-08-05 17:18:08'),
+(5,5,NULL,4,1,'8','Painter - rental unit repaint (Banda Zone B1)','Kiwatule Joint Landlords & Tenants needs a painter to repaint three rental rooms and the verandah of a block in Banda Zone B1.',90000.00,'paid',3000.00,'per_square_metre','Painting experience of at least one year; ability to estimate paint quantities.','Painting, surface preparation, accuracy',18,45,'UGX','Banda Zone B1',0.3385140,32.6186730,DATE_ADD('2026-07-11 12:46:56', INTERVAL 8 DAY),'open','approved',NULL,'2026-07-11 12:46:56','2026-07-11 12:46:56'),
+(6,10,'9',3,1,'2','Electrical Installation','Install wall sockets, a ceiling light and a water-heater point in a client rental unit. Materials supplied by the owner; labour paid as a lump sum upon completion and sign-off.',180000.00,'paid',180000.00,'lump_sum','Recognised electrical training or at least 2 years practical experience. Must have basic tools.','Electrical wiring, safety standards, socket fitting',18,45,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2026-01-25 13:08:04', INTERVAL 3 DAY),'completed','approved',DATE_ADD('2026-01-25 13:08:04', INTERVAL 5 DAY),'2026-01-25 13:08:04','2026-01-25 13:08:04'),
+(7,5,'20',2,3,'9','Toilet installation and repair Banda Zone B2','Looking for a Plumbing worker in Banda Zone B2. At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines. Pay and timing can be agreed on site. Location: Banda Zone B2, Banda Parish, Nakawa Division.',120960.00,'paid',120960.00,'lump_sum','At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines.','Plumbing, reliability, communication',20,43,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2025-09-01 18:59:39', INTERVAL 14 DAY),'archived','approved',DATE_ADD('2025-09-01 18:59:39', INTERVAL 4 DAY),'2025-09-01 18:59:39','2025-09-01 18:59:39'),
+(8,33,'13',10,3,'5','Night guard at Kiwatule','Looking for a Security worker in Kiwatule. Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts. Pay and timing can be agreed on site. Location: Kiwatule, Banda Parish, Nakawa Division.',235775.00,'paid',235775.00,'per_month','Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts.','Security, reliability, communication',18,44,'UGX','Kiwatule',0.3480200,32.6180400,DATE_ADD('2025-10-25 16:55:25', INTERVAL 10 DAY),'completed','approved',DATE_ADD('2025-10-25 16:55:25', INTERVAL 8 DAY),'2025-10-25 16:55:25','2025-10-25 16:55:25'),
+(9,40,NULL,4,1,'7','Fence repainting at Banda Zone B4','Looking for a Painting worker in Banda Zone B4. Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required. Pay and timing can be agreed on site. Location: Banda Zone B4, Banda Parish, Nakawa Division.',230398.00,'paid',3756.00,'per_square_metre','Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required.','Painting, reliability, communication',20,43,'UGX','Banda Zone B4',0.3271200,32.6090340,DATE_ADD('2025-11-06 16:33:56', INTERVAL 9 DAY),'open','approved',NULL,'2025-11-06 16:33:56','2025-11-06 16:33:56'),
+(10,37,'12',11,1,'3','Home tutor for P.7 Kinawataka','Looking for a Teaching & Tutoring worker in Kinawataka. At least a Uganda Certificate of Education or equivalent. Ability to explain clearly and work with children. Teaching experience preferred. Pay and timing can be agreed on site. Location: Kinawataka, Banda Parish, Nakawa Division.',99140.00,'paid',9928.00,'per_hour','At least a Uganda Certificate of Education or equivalent. Ability to explain clearly and work with children. Teaching experience preferred.','Teaching & Tutoring, reliability, communication',19,45,'UGX','Kinawataka',0.3190400,32.6170400,DATE_ADD('2025-12-11 09:18:04', INTERVAL 11 DAY),'assigned','approved',NULL,'2025-12-11 09:18:04','2025-12-11 09:18:04'),
+(11,33,'23',6,4,'2','Compound landscaping Banda Zone B3','Looking for a Gardening worker in Banda Zone B3. Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather. Pay and timing can be agreed on site. Location: Banda Zone B3, Banda Parish, Nakawa Division.',20935.00,'paid',16469.00,'per_day','Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather.','Gardening, reliability, communication',18,41,'UGX','Banda Zone B3',0.3342820,32.6051270,DATE_ADD('2026-01-09 15:37:53', INTERVAL 2 DAY),'completed','approved',DATE_ADD('2026-01-09 15:37:53', INTERVAL 5 DAY),'2026-01-09 15:37:53','2026-01-09 15:37:53'),
+(12,41,'20',9,1,'8','Grocery delivery runner Kireka','Looking for a Delivery & Logistics worker in Kireka. Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual. Pay and timing can be agreed on site. Location: Kireka, Banda Parish, Nakawa Division.',29960.00,'paid',12704.00,'per_day','Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual.','Delivery & Logistics, reliability, communication',19,43,'UGX','Kireka',0.3520100,32.6250400,DATE_ADD('2026-02-11 13:25:15', INTERVAL 3 DAY),'in_progress','approved',NULL,'2026-02-11 13:25:15','2026-02-11 13:25:15'),
+(13,5,NULL,8,4,'9','Cooking and kitchen work Banda Market','Looking for a Domestic Work worker in Banda Market. Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred. Pay and timing can be agreed on site. Location: Banda Market, Banda Parish, Nakawa Division.',163550.00,'paid',163550.00,'per_month','Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred.','Domestic Work, reliability, communication',19,41,'UGX','Banda Market',0.3320580,32.6092470,DATE_ADD('2026-03-18 12:06:29', INTERVAL 12 DAY),'open','approved',NULL,'2026-03-18 12:06:29','2026-03-18 12:06:29'),
+(14,5,NULL,1,1,'15','Post-event cleanup Banda Market','Looking for a Cleaning worker in Banda Market. No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage. Pay and timing can be agreed on site. Location: Banda Market, Banda Parish, Nakawa Division.',20482.00,'paid',6476.00,'per_hour','No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage.','Cleaning, reliability, communication',20,40,'UGX','Banda Market',0.3320580,32.6092470,DATE_ADD('2026-04-01 17:03:41', INTERVAL 6 DAY),'open','pending',NULL,'2026-04-01 17:03:41','2026-04-01 17:03:41'),
+(15,33,NULL,7,5,NULL,'Loading and offloading help Mbuya Hill','Looking for a Construction worker in Mbuya Hill. No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage. Pay and timing can be agreed on site. Location: Mbuya Hill, Banda Parish, Nakawa Division.',46900.00,'paid',22284.00,'per_day','No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage.','Construction, reliability, communication',20,41,'UGX','Mbuya Hill',0.3237120,32.6118790,DATE_ADD('2026-05-23 18:07:16', INTERVAL 2 DAY),'open','approved',NULL,'2026-05-23 18:07:16','2026-05-23 18:07:16'),
+(16,5,'15',12,1,NULL,'Product promoter in Nakawa Division','Looking for a Sales & Marketing worker in Nakawa Division. Good communication and customer care skills. Ability to handle cash and basic records. Previous sales or vending experience an advantage. Pay and timing can be agreed on site. Location: Nakawa Division, Banda Parish, Nakawa Division.',29282.00,'paid',17749.00,'per_day','Good communication and customer care skills. Ability to handle cash and basic records. Previous sales or vending experience an advantage.','Sales & Marketing, reliability, communication',18,40,'UGX','Nakawa Division',0.3160000,32.6120000,DATE_ADD('2026-06-06 14:52:27', INTERVAL 14 DAY),'completed','approved',DATE_ADD('2026-06-06 14:52:27', INTERVAL 10 DAY),'2026-06-06 14:52:27','2026-06-06 14:52:27'),
+(17,41,'29',8,5,'6','Child care support in Kinawataka','Looking for a Domestic Work worker in Kinawataka. Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred. Pay and timing can be agreed on site. Location: Kinawataka, Banda Parish, Nakawa Division.',188171.00,'paid',188171.00,'per_month','Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred.','Domestic Work, reliability, communication',19,41,'UGX','Kinawataka',0.3190400,32.6170400,DATE_ADD('2026-07-04 14:09:08', INTERVAL 7 DAY),'assigned','approved',NULL,'2026-07-04 14:09:08','2026-07-04 14:09:08'),
+(18,34,'15',3,2,'4','Socket and switch repair Banda Zone B2','Looking for a Electrical worker in Banda Zone B2. Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards. Pay and timing can be agreed on site. Location: Banda Zone B2, Banda Parish, Nakawa Division.',145076.00,'paid',145076.00,'lump_sum','Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards.','Electrical, reliability, communication',19,42,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2026-08-12 18:18:10', INTERVAL 14 DAY),'completed','pending',DATE_ADD('2026-08-12 18:18:10', INTERVAL 10 DAY),'2026-08-12 18:18:10','2026-08-12 18:18:10'),
+(19,39,'30',5,4,'15','Custom bookshelf for client Kiwatule','Looking for a Carpentry worker in Kiwatule. At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred. Pay and timing can be agreed on site. Location: Kiwatule, Banda Parish, Nakawa Division.',64207.00,'paid',64207.00,'lump_sum','At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred.','Carpentry, reliability, communication',19,43,'UGX','Kiwatule',0.3480200,32.6180400,DATE_ADD('2025-09-06 11:38:54', INTERVAL 7 DAY),'assigned','approved',NULL,'2025-09-06 11:38:54','2025-09-06 11:38:54'),
+(20,34,NULL,8,5,'11','Child care support in Banda Zone B3','Looking for a Domestic Work worker in Banda Zone B3. Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred. Pay and timing can be agreed on site. Location: Banda Zone B3, Banda Parish, Nakawa Division.',250990.00,'paid',250990.00,'per_month','Trustworthy, patient and well organised. Experience in cooking, cleaning or childcare is required. References from previous employers preferred.','Domestic Work, reliability, communication',20,40,'UGX','Banda Zone B3',0.3342820,32.6051270,DATE_ADD('2025-10-10 16:34:39', INTERVAL 8 DAY),'open','approved',NULL,'2025-10-10 16:34:39','2025-10-10 16:34:39'),
+(21,33,NULL,6,4,NULL,'Lawn mowing and care Banda Zone B3','Looking for a Gardening worker in Banda Zone B3. Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather. Pay and timing can be agreed on site. Location: Banda Zone B3, Banda Parish, Nakawa Division.',45310.00,'paid',19011.00,'per_day','Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather.','Gardening, reliability, communication',20,42,'UGX','Banda Zone B3',0.3342820,32.6051270,DATE_ADD('2025-11-21 17:06:04', INTERVAL 2 DAY),'open','approved',NULL,'2025-11-21 17:06:04','2025-11-21 17:06:04'),
+(22,5,NULL,1,1,'8','House cleaning service in Banda Zone B1','Looking for a Cleaning worker in Banda Zone B1. No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage. Pay and timing can be agreed on site. Location: Banda Zone B1, Banda Parish, Nakawa Division.',14624.00,'paid',8418.00,'per_hour','No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage.','Cleaning, reliability, communication',20,45,'UGX','Banda Zone B1',0.3385140,32.6186730,DATE_ADD('2025-12-10 09:54:01', INTERVAL 6 DAY),'open','approved',NULL,'2025-12-10 09:54:01','2025-12-10 09:54:01'),
+(23,2,'32',9,3,NULL,'Boda delivery rider Kireka','Looking for a Delivery & Logistics worker in Kireka. Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual. Pay and timing can be agreed on site. Location: Kireka, Banda Parish, Nakawa Division.',19949.00,'paid',13679.00,'per_day','Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual.','Delivery & Logistics, reliability, communication',20,41,'UGX','Kireka',0.3520100,32.6250400,DATE_ADD('2026-01-06 18:28:03', INTERVAL 14 DAY),'assigned','approved',NULL,'2026-01-06 18:28:03','2026-01-06 18:28:03'),
+(24,38,'16',4,4,NULL,'Room repaint in Banda Zone B2','Looking for a Painting worker in Banda Zone B2. Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required. Pay and timing can be agreed on site. Location: Banda Zone B2, Banda Parish, Nakawa Division.',159256.00,'paid',3852.00,'per_square_metre','Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required.','Painting, reliability, communication',20,42,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2026-02-20 08:47:12', INTERVAL 12 DAY),'assigned','pending',NULL,'2026-02-20 08:47:12','2026-02-20 08:47:12'),
+(25,42,NULL,6,5,NULL,'Flower bed planting Kireka','Looking for a Gardening worker in Kireka. Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather. Pay and timing can be agreed on site. Location: Kireka, Banda Parish, Nakawa Division.',24805.00,'paid',16886.00,'per_day','Experience with lawn mowers and basic garden tools. Physically fit for outdoor work in any weather.','Gardening, reliability, communication',20,45,'UGX','Kireka',0.3520100,32.6250400,DATE_ADD('2026-03-01 10:17:33', INTERVAL 14 DAY),'open','approved',NULL,'2026-03-01 10:17:33','2026-03-01 10:17:33'),
+(26,38,NULL,10,4,NULL,'Gate security for Banda Zone B2','Looking for a Security worker in Banda Zone B2. Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts. Pay and timing can be agreed on site. Location: Banda Zone B2, Banda Parish, Nakawa Division.',349402.00,'paid',349402.00,'per_month','Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts.','Security, reliability, communication',18,44,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2026-04-14 16:00:54', INTERVAL 8 DAY),'open','approved',NULL,'2026-04-14 16:00:54','2026-04-14 16:00:54'),
+(27,37,NULL,10,1,NULL,'Gate security for Kiwatule','Looking for a Security worker in Kiwatule. Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts. Pay and timing can be agreed on site. Location: Kiwatule, Banda Parish, Nakawa Division.',260281.00,'paid',260281.00,'per_month','Physically fit, sober and reliable. Prior security or defence experience is an added advantage. Must be willing to work night shifts.','Security, reliability, communication',20,41,'UGX','Kiwatule',0.3480200,32.6180400,DATE_ADD('2026-05-12 17:35:32', INTERVAL 4 DAY),'open','approved',NULL,'2026-05-12 17:35:32','2026-05-12 17:35:32'),
+(28,42,NULL,3,5,NULL,'Rewiring a rental room Mbuya Hill','Looking for a Electrical worker in Mbuya Hill. Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards. Pay and timing can be agreed on site. Location: Mbuya Hill, Banda Parish, Nakawa Division.',61817.00,'paid',61817.00,'lump_sum','Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards.','Electrical, reliability, communication',19,42,'UGX','Mbuya Hill',0.3237120,32.6118790,DATE_ADD('2026-06-14 15:08:47', INTERVAL 12 DAY),'open','approved',NULL,'2026-06-14 15:08:47','2026-06-14 15:08:47'),
+(29,38,NULL,11,1,'11','English tutoring at Kiwatule','Looking for a Teaching & Tutoring worker in Kiwatule. At least a Uganda Certificate of Education or equivalent. Ability to explain clearly and work with children. Teaching experience preferred. Pay and timing can be agreed on site. Location: Kiwatule, Banda Parish, Nakawa Division.',20556.00,'paid',11899.00,'per_hour','At least a Uganda Certificate of Education or equivalent. Ability to explain clearly and work with children. Teaching experience preferred.','Teaching & Tutoring, reliability, communication',20,40,'UGX','Kiwatule',0.3480200,32.6180400,DATE_ADD('2026-07-20 18:42:29', INTERVAL 10 DAY),'cancelled','approved',NULL,'2026-07-20 18:42:29','2026-07-20 18:42:29'),
+(30,36,'17',4,4,'7','Verandah and wall painting Banda Zone B3','Looking for a Painting worker in Banda Zone B3. Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required. Pay and timing can be agreed on site. Location: Banda Zone B3, Banda Parish, Nakawa Division.',230914.00,'paid',2726.00,'per_square_metre','Painting experience of at least one year; ability to estimate paint quantities. Steady hands and attention to detail required.','Painting, reliability, communication',20,44,'UGX','Banda Zone B3',0.3342820,32.6051270,DATE_ADD('2026-08-13 09:58:12', INTERVAL 12 DAY),'in_progress','pending',NULL,'2026-08-13 09:58:12','2026-08-13 09:58:12'),
+(31,5,'31',2,1,'10','Burst pipe replacement Kinawataka','Looking for a Plumbing worker in Kinawataka. At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines. Pay and timing can be agreed on site. Location: Kinawataka, Banda Parish, Nakawa Division.',87883.00,'paid',87883.00,'lump_sum','At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines.','Plumbing, reliability, communication',18,40,'UGX','Kinawataka',0.3190400,32.6170400,DATE_ADD('2025-09-14 12:15:10', INTERVAL 6 DAY),'completed','approved',DATE_ADD('2025-09-14 12:15:10', INTERVAL 4 DAY),'2025-09-14 12:15:10','2025-09-14 12:15:10'),
+(32,35,NULL,2,3,'1','Toilet installation and repair Banda Market','Looking for a Plumbing worker in Banda Market. At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines. Pay and timing can be agreed on site. Location: Banda Market, Banda Parish, Nakawa Division.',159080.00,'paid',159080.00,'lump_sum','At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines.','Plumbing, reliability, communication',19,41,'UGX','Banda Market',0.3320580,32.6092470,DATE_ADD('2025-10-25 18:59:55', INTERVAL 10 DAY),'open','approved',NULL,'2025-10-25 18:59:55','2025-10-25 18:59:55'),
+(33,41,'14',5,2,NULL,'Window frame repairs Banda Zone B4','Looking for a Carpentry worker in Banda Zone B4. At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred. Pay and timing can be agreed on site. Location: Banda Zone B4, Banda Parish, Nakawa Division.',226057.00,'paid',226057.00,'lump_sum','At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred.','Carpentry, reliability, communication',20,42,'UGX','Banda Zone B4',0.3271200,32.6090340,DATE_ADD('2025-11-26 17:46:02', INTERVAL 5 DAY),'in_progress','approved',NULL,'2025-11-26 17:46:02','2025-11-26 17:46:02'),
+(34,35,'26',9,2,NULL,'Grocery delivery runner Banda Zone B1','Looking for a Delivery & Logistics worker in Banda Zone B1. Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual. Pay and timing can be agreed on site. Location: Banda Zone B1, Banda Parish, Nakawa Division.',13737.00,'paid',12583.00,'per_day','Valid riding permit and motorcycle with a valid permit, or a bicycle. Good knowledge of Banda and Nakawa Division routes. Sober and punctual.','Delivery & Logistics, reliability, communication',18,42,'UGX','Banda Zone B1',0.3385140,32.6186730,DATE_ADD('2025-12-10 07:36:33', INTERVAL 5 DAY),'in_progress','pending',NULL,'2025-12-10 07:36:33','2025-12-10 07:36:33'),
+(35,2,NULL,7,5,'11','Loading and offloading help Banda Zone B2','Looking for a Construction worker in Banda Zone B2. No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage. Pay and timing can be agreed on site. Location: Banda Zone B2, Banda Parish, Nakawa Division.',73064.00,'paid',21293.00,'per_day','No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage.','Construction, reliability, communication',18,44,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2026-01-27 12:39:29', INTERVAL 4 DAY),'open','approved',NULL,'2026-01-27 12:39:29','2026-01-27 12:39:29'),
+(36,35,'15',1,4,NULL,'House cleaning service in Kireka','Looking for a Cleaning worker in Kireka. No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage. Pay and timing can be agreed on site. Location: Kireka, Banda Parish, Nakawa Division.',19244.00,'paid',8683.00,'per_hour','No formal qualifications required; must be physically fit, honest and reliable. Previous cleaning or housework experience is an added advantage.','Cleaning, reliability, communication',19,44,'UGX','Kireka',0.3520100,32.6250400,DATE_ADD('2026-02-12 11:32:44', INTERVAL 9 DAY),'in_progress','approved',NULL,'2026-02-12 11:32:44','2026-02-12 11:32:44'),
+(37,2,NULL,5,1,NULL,'Custom bookshelf for client Banda Zone B2','Looking for a Carpentry worker in Banda Zone B2. At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred. Pay and timing can be agreed on site. Location: Banda Zone B2, Banda Parish, Nakawa Division.',244720.00,'paid',244720.00,'lump_sum','At least 2 years carpentry experience. Ability to read simple measurements and produce clean, durable work. Own tools preferred.','Carpentry, reliability, communication',18,42,'UGX','Banda Zone B2',0.3320410,32.6120450,DATE_ADD('2026-03-15 17:58:49', INTERVAL 8 DAY),'cancelled','approved',NULL,'2026-03-15 17:58:49','2026-03-15 17:58:49'),
+(38,41,'25',12,1,'11','Product promoter in Kyambogo Estates','Looking for a Sales & Marketing worker in Kyambogo Estates. Good communication and customer care skills. Ability to handle cash and basic records. Previous sales or vending experience an advantage. Pay and timing can be agreed on site. Location: Kyambogo Estates, Banda Parish, Nakawa Division.',33991.00,'paid',23554.00,'per_day','Good communication and customer care skills. Ability to handle cash and basic records. Previous sales or vending experience an advantage.','Sales & Marketing, reliability, communication',19,41,'UGX','Kyambogo Estates',0.3444550,32.6074320,DATE_ADD('2026-04-19 18:29:48', INTERVAL 9 DAY),'assigned','approved',NULL,'2026-04-19 18:29:48','2026-04-19 18:29:48'),
+(39,39,'26',7,5,NULL,'Pavement repair at Banda Zone B5','Looking for a Construction worker in Banda Zone B5. No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage. Pay and timing can be agreed on site. Location: Banda Zone B5, Banda Parish, Nakawa Division.',40761.00,'paid',36034.00,'per_day','No formal qualification needed; must be physically strong and able to lift heavy materials. Experience with bricklaying or concrete an advantage.','Construction, reliability, communication',20,45,'UGX','Banda Zone B5',0.3320580,32.6092470,DATE_ADD('2026-05-21 15:52:36', INTERVAL 13 DAY),'in_progress','approved',NULL,'2026-05-21 15:52:36','2026-05-21 15:52:36'),
+(40,42,NULL,3,2,'4','Rewiring a rental room Kireka','Looking for a Electrical worker in Kireka. Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards. Pay and timing can be agreed on site. Location: Kireka, Banda Parish, Nakawa Division.',243040.00,'paid',243040.00,'lump_sum','Recognised electrical training or at least 2 years practical experience. Must have basic tools and a good understanding of safety standards.','Electrical, reliability, communication',20,40,'UGX','Kireka',0.3520100,32.6250400,DATE_ADD('2026-06-10 18:25:26', INTERVAL 13 DAY),'open','approved',NULL,'2026-06-10 18:25:26','2026-06-10 18:25:26');
 
-INSERT INTO tasks (client_id, category_id, community_id, organization_id, title, description,
-  budget, job_type, pay_rate, pay_period, qualifications, required_skills, min_age, max_age,
-  currency, location, latitude, longitude, due_at, status, approval_status, created_at)
-SELECT 2, 2, 1, 7, 'Plumber needed - burst pipe at Kyambogo Estates', 'A landlord in Kyambogo Estates needs a plumber to replace a burst pipe and install a new water tank connector in a 4-unit rental block. Materials supplied by the owner; labour is a one-off lump-sum payment upon completion.',
-  120000.00, 'paid', 120000.00, 'lump_sum', 'At least 2 years plumbing experience or a recognised apprenticeship. Must bring own tools. Ability to follow health and safety guidelines. Age 20-45.',
-  'Pipe fitting, tank installation, tool handling', 20, 45, 'UGX', 'Kyambogo Estates, Banda Parish', 0.3444550, 32.6074320, DATE_ADD(NOW(), INTERVAL 5 DAY), 'open', 'approved', NOW()
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Plumber needed - burst pipe at Kyambogo Estates');
+-- applications (55)
+INSERT IGNORE INTO applications (id,task_id,worker_id,message,cv_path,letter_path,bid_amount,status,response,response_at,created_at,updated_at) VALUES
+(1,1,24,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-024.pdf','uploads/documents/letter-024.pdf',11490.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(2,1,31,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-031.pdf','uploads/documents/letter-031.pdf',11474.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(3,2,25,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-025.pdf','uploads/documents/letter-025.pdf',5480.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(4,3,14,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-014.pdf','uploads/documents/letter-014.pdf',12204.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(5,4,13,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-013.pdf','uploads/documents/letter-013.pdf',8230.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(6,5,31,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-031.pdf','uploads/documents/letter-031.pdf',9917.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(7,7,20,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-020.pdf','uploads/documents/letter-020.pdf',12125.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(8,8,13,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-013.pdf','uploads/documents/letter-013.pdf',12103.00,'accepted','Your application has been accepted. Kindly confirm your availability for a start date.',DATE_SUB(NOW(), INTERVAL 8 DAY),DATE_SUB(NOW(), INTERVAL 9 DAY),DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(9,9,11,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-011.pdf','uploads/documents/letter-011.pdf',5836.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(10,10,12,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-012.pdf','uploads/documents/letter-012.pdf',14241.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(11,10,7,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-007.pdf','uploads/documents/letter-007.pdf',13657.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(12,11,23,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-023.pdf','uploads/documents/letter-023.pdf',18850.00,'accepted','Welcome! Please report at the location on the agreed date.',DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(13,12,20,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-020.pdf','uploads/documents/letter-020.pdf',15282.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(14,12,15,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-015.pdf','uploads/documents/letter-015.pdf',5891.00,'rejected',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(15,13,25,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-025.pdf','uploads/documents/letter-025.pdf',13639.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(16,14,25,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-025.pdf','uploads/documents/letter-025.pdf',11678.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(17,14,23,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-023.pdf','uploads/documents/letter-023.pdf',9663.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(18,15,21,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-021.pdf','uploads/documents/letter-021.pdf',14830.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(19,15,31,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-031.pdf','uploads/documents/letter-031.pdf',8971.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(20,16,15,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-015.pdf','uploads/documents/letter-015.pdf',17333.00,'accepted','Welcome! Please report at the location on the agreed date.',DATE_SUB(NOW(), INTERVAL 7 DAY),DATE_SUB(NOW(), INTERVAL 8 DAY),DATE_SUB(NOW(), INTERVAL 8 DAY)),
+(21,17,29,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-029.pdf','uploads/documents/letter-029.pdf',14052.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 7 DAY),DATE_SUB(NOW(), INTERVAL 8 DAY),DATE_SUB(NOW(), INTERVAL 8 DAY)),
+(22,18,15,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-015.pdf','uploads/documents/letter-015.pdf',13735.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(23,18,12,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-012.pdf','uploads/documents/letter-012.pdf',7242.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(24,19,30,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-030.pdf','uploads/documents/letter-030.pdf',18496.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(25,19,22,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-022.pdf','uploads/documents/letter-022.pdf',9092.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(26,20,22,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-022.pdf','uploads/documents/letter-022.pdf',14799.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(27,21,30,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-030.pdf','uploads/documents/letter-030.pdf',7833.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(28,21,15,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-015.pdf','uploads/documents/letter-015.pdf',5303.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(29,22,27,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-027.pdf','uploads/documents/letter-027.pdf',11194.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(30,22,21,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-021.pdf','uploads/documents/letter-021.pdf',6222.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(31,23,32,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-032.pdf','uploads/documents/letter-032.pdf',13430.00,'accepted','Welcome! Please report at the location on the agreed date.',DATE_SUB(NOW(), INTERVAL 8 DAY),DATE_SUB(NOW(), INTERVAL 9 DAY),DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(32,23,21,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-021.pdf','uploads/documents/letter-021.pdf',8150.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(33,24,16,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-016.pdf','uploads/documents/letter-016.pdf',16996.00,'accepted','Welcome! Please report at the location on the agreed date.',DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(34,24,7,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-007.pdf','uploads/documents/letter-007.pdf',9751.00,'rejected',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(35,25,16,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-016.pdf','uploads/documents/letter-016.pdf',9215.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(36,26,28,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-028.pdf','uploads/documents/letter-028.pdf',7725.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(37,27,30,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-030.pdf','uploads/documents/letter-030.pdf',10478.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(38,27,19,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-019.pdf','uploads/documents/letter-019.pdf',12510.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(39,28,14,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-014.pdf','uploads/documents/letter-014.pdf',10854.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(40,30,17,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-017.pdf','uploads/documents/letter-017.pdf',9926.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(41,30,25,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-025.pdf','uploads/documents/letter-025.pdf',8893.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(42,31,31,'I am a reliable and experienced worker from Banda. I am available to start immediately and can provide references.','uploads/documents/cv-031.pdf','uploads/documents/letter-031.pdf',14120.00,'accepted','Welcome! Please report at the location on the agreed date.',DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(43,31,30,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-030.pdf','uploads/documents/letter-030.pdf',5924.00,'rejected',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(44,32,15,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-015.pdf','uploads/documents/letter-015.pdf',12616.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(45,32,19,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-019.pdf','uploads/documents/letter-019.pdf',9654.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(46,33,14,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-014.pdf','uploads/documents/letter-014.pdf',19049.00,'accepted','Your application has been accepted. Kindly confirm your availability for a start date.',DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(47,34,26,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-026.pdf','uploads/documents/letter-026.pdf',8492.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(48,34,23,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-023.pdf','uploads/documents/letter-023.pdf',5772.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 2 DAY),DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(49,35,11,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-011.pdf','uploads/documents/letter-011.pdf',7041.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(50,36,15,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-015.pdf','uploads/documents/letter-015.pdf',10416.00,'accepted','Your application has been accepted. Kindly confirm your availability for a start date.',DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(51,36,13,'Kindly consider my application. I live in Banda and know the area very well. I can start this week.','uploads/documents/cv-013.pdf','uploads/documents/letter-013.pdf',6608.00,'withdrawn',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(52,38,25,'I have done similar work before in this community and my previous clients can vouch for my quality.','uploads/documents/cv-025.pdf','uploads/documents/letter-025.pdf',19472.00,'accepted','Welcome! Please report at the location on the agreed date.',DATE_SUB(NOW(), INTERVAL 5 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(53,39,26,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-026.pdf','uploads/documents/letter-026.pdf',16536.00,'accepted','Congratulations, you have been selected. We will arrange the details shortly.',DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY),DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(54,40,25,'I have the required skills and my own basic tools. I am flexible on timing and keen to do a good job.','uploads/documents/cv-025.pdf','uploads/documents/letter-025.pdf',13339.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 6 DAY),DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(55,40,14,'I am hardworking, trustworthy and available on short notice. Please consider me for this task.','uploads/documents/cv-014.pdf','uploads/documents/letter-014.pdf',9022.00,'pending',NULL,NULL,DATE_SUB(NOW(), INTERVAL 3 DAY),DATE_SUB(NOW(), INTERVAL 3 DAY));
 
-INSERT INTO tasks (client_id, category_id, community_id, organization_id, title, description,
-  budget, job_type, pay_rate, pay_period, qualifications, required_skills, min_age, max_age,
-  currency, location, latitude, longitude, due_at, status, approval_status, created_at)
-SELECT 5, 4, 1, 8, 'Painter - rental unit repaint (Banda Zone B1)', 'Kiwatule Joint Landlords & Tenants needs a painter to repaint three rental rooms and the verandah of a block in Banda Zone B1. Paint and equipment provided. Pay is per square metre rate agreed before work starts.',
-  90000.00, 'paid', 3000.00, 'per_square_metre', 'Painting experience of at least one year; ability to estimate paint quantities. Age 18-45.', 'Painting, surface preparation, accuracy', 18, 45, 'UGX', 'Banda Zone B1', 0.3385140, 32.6186730, DATE_ADD(NOW(), INTERVAL 8 DAY), 'open', 'approved', NOW()
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE title='Painter - rental unit repaint (Banda Zone B1)');
+-- payments (19)
+INSERT IGNORE INTO payments (id,task_id,payer_id,payee_id,amount,platform_fee,method,provider_reference,status,paid_at,created_at,updated_at) VALUES
+(1,6,10,9,180000.00,9000.00,'mobile_money','MTN963640','completed',DATE_ADD('2026-01-16 18:46:44', INTERVAL 3 DAY),'2026-01-16 18:46:44','2026-01-16 18:46:44'),
+(2,7,5,20,120960.00,6048.00,'bank','MTN379300','completed',DATE_ADD('2025-09-09 14:55:03', INTERVAL 3 DAY),'2025-09-09 14:55:03','2025-09-09 14:55:03'),
+(3,8,33,13,235775.00,11788.75,'cash','MTN402321','completed',DATE_ADD('2025-10-13 10:21:30', INTERVAL 1 DAY),'2025-10-13 10:21:30','2025-10-13 10:21:30'),
+(4,10,37,12,99140.00,4957.00,'cash','MTN832979','pending',NULL,'2025-12-26 14:13:05','2025-12-26 14:13:05'),
+(5,11,33,23,20935.00,1046.75,'cash','MTN325905','completed',DATE_ADD('2026-01-04 08:31:44', INTERVAL 2 DAY),'2026-01-04 08:31:44','2026-01-04 08:31:44'),
+(6,12,41,20,29960.00,1498.00,'bank','MTN669520','pending',NULL,'2026-02-24 07:12:13','2026-02-24 07:12:13'),
+(7,16,5,15,29282.00,1464.10,'bank','MTN712861','completed',DATE_ADD('2026-06-22 09:02:03', INTERVAL 1 DAY),'2026-06-22 09:02:03','2026-06-22 09:02:03'),
+(8,17,41,29,188171.00,9408.55,'cash','MTN375605','pending',NULL,'2026-07-06 14:11:45','2026-07-06 14:11:45'),
+(9,18,34,15,145076.00,7253.80,'mobile_money','MTN728113','completed',DATE_ADD('2026-08-14 10:00:20', INTERVAL 1 DAY),'2026-08-14 10:00:20','2026-08-14 10:00:20'),
+(10,19,39,30,64207.00,3210.35,'cash','MTN262693','pending',NULL,'2025-09-21 13:39:22','2025-09-21 13:39:22'),
+(11,23,2,32,19949.00,997.45,'cash','MTN608732','pending',NULL,'2026-01-06 14:26:21','2026-01-06 14:26:21'),
+(12,24,38,16,159256.00,7962.80,'bank','MTN650002','pending',NULL,'2026-02-08 17:55:40','2026-02-08 17:55:40'),
+(13,30,36,17,230914.00,11545.70,'bank','MTN259796','pending',NULL,'2026-08-25 09:01:07','2026-08-25 09:01:07'),
+(14,31,5,31,87883.00,4394.15,'bank','MTN959764','completed',DATE_ADD('2025-09-24 16:33:08', INTERVAL 1 DAY),'2025-09-24 16:33:08','2025-09-24 16:33:08'),
+(15,33,41,14,226057.00,11302.85,'cash','MTN732340','pending',NULL,'2025-11-07 09:28:54','2025-11-07 09:28:54'),
+(16,34,35,26,13737.00,686.85,'bank','MTN749323','pending',NULL,'2025-12-05 08:01:46','2025-12-05 08:01:46'),
+(17,36,35,15,19244.00,962.20,'mobile_money','MTN661962','pending',NULL,'2026-02-10 15:22:49','2026-02-10 15:22:49'),
+(18,38,41,25,33991.00,1699.55,'mobile_money','MTN935953','pending',NULL,'2026-04-25 18:32:35','2026-04-25 18:32:35'),
+(19,39,39,26,40761.00,2038.05,'cash','MTN778350','pending',NULL,'2026-05-18 08:08:09','2026-05-18 08:08:09');
 
--- -------------------------------------------------------------
--- 7. Example applications - CV + application letter submission
--- -------------------------------------------------------------
-INSERT IGNORE INTO applications (task_id, worker_id, message, cv_path, letter_path, bid_amount, status, response, response_at, created_at)
-SELECT t.id, 3, 'I am an experienced cleaner from Banda with over 3 years of market and household cleaning. Available immediately and can start this week.', 'uploads/documents/bob-cv.pdf', 'uploads/documents/bob-cover-letter.pdf', 15000.00, 'pending', NULL, NULL, NOW()
-FROM tasks t WHERE t.title='Market cleaning crew (2 days, immediate)';
+-- ratings (7)
+INSERT IGNORE INTO ratings (id,task_id,reviewer_id,reviewee_id,rating,review,status,created_at) VALUES
+(1,6,10,9,5,'Excellent work, highly recommended. Punctual and professional.','published',DATE_ADD('2026-01-16 18:46:44', INTERVAL 2 DAY)),
+(2,7,5,20,4,'Very reliable and did a clean job on time.','published',DATE_ADD('2025-09-09 14:55:03', INTERVAL 4 DAY)),
+(3,8,33,13,5,'Excellent work, highly recommended. Punctual and professional.','published',DATE_ADD('2025-10-13 10:21:30', INTERVAL 3 DAY)),
+(4,11,33,23,5,'Excellent work, highly recommended. Punctual and professional.','published',DATE_ADD('2026-01-04 08:31:44', INTERVAL 3 DAY)),
+(5,16,5,15,4,'Very reliable and did a clean job on time.','published',DATE_ADD('2026-06-22 09:02:03', INTERVAL 4 DAY)),
+(6,18,34,15,5,'Excellent work, highly recommended. Punctual and professional.','published',DATE_ADD('2026-08-14 10:00:20', INTERVAL 4 DAY)),
+(7,31,5,31,4,'Very reliable and did a clean job on time.','published',DATE_ADD('2025-09-24 16:33:08', INTERVAL 2 DAY));
 
-INSERT IGNORE INTO applications (task_id, worker_id, message, cv_path, letter_path, bid_amount, status, response, response_at, created_at)
-SELECT t.id, 7, 'Kindly consider my application. I have a valid stage permit and know all Banda and Nakawa Division routes. I own my motorcycle.', 'uploads/documents/anita-cv.pdf', 'uploads/documents/anita-application-letter.pdf', 13000.00, 'accepted', 'Welcome to the stage! Report at Banda Boda Stage, Zone B3, Monday 7:00am with your permit and two passport photos.', DATE_SUB(NOW(), INTERVAL 1 DAY), NOW()
-FROM tasks t WHERE t.title='Boda delivery rider (Banda Zone B3)';
+-- conversations (19)
+INSERT IGNORE INTO conversations (id,task_id,client_id,worker_id,created_at,updated_at) VALUES
+(1,6,10,9,'2026-01-16 18:46:44','2026-01-16 18:46:44'),
+(2,7,5,20,'2025-09-09 14:55:03','2025-09-09 14:55:03'),
+(3,8,33,13,'2025-10-13 10:21:30','2025-10-13 10:21:30'),
+(4,10,37,12,'2025-12-26 14:13:05','2025-12-26 14:13:05'),
+(5,11,33,23,'2026-01-04 08:31:44','2026-01-04 08:31:44'),
+(6,12,41,20,'2026-02-24 07:12:13','2026-02-24 07:12:13'),
+(7,16,5,15,'2026-06-22 09:02:03','2026-06-22 09:02:03'),
+(8,17,41,29,'2026-07-06 14:11:45','2026-07-06 14:11:45'),
+(9,18,34,15,'2026-08-14 10:00:20','2026-08-14 10:00:20'),
+(10,19,39,30,'2025-09-21 13:39:22','2025-09-21 13:39:22'),
+(11,23,2,32,'2026-01-06 14:26:21','2026-01-06 14:26:21'),
+(12,24,38,16,'2026-02-08 17:55:40','2026-02-08 17:55:40'),
+(13,30,36,17,'2026-08-25 09:01:07','2026-08-25 09:01:07'),
+(14,31,5,31,'2025-09-24 16:33:08','2025-09-24 16:33:08'),
+(15,33,41,14,'2025-11-07 09:28:54','2025-11-07 09:28:54'),
+(16,34,35,26,'2025-12-05 08:01:46','2025-12-05 08:01:46'),
+(17,36,35,15,'2026-02-10 15:22:49','2026-02-10 15:22:49'),
+(18,38,41,25,'2026-04-25 18:32:35','2026-04-25 18:32:35'),
+(19,39,39,26,'2026-05-18 08:08:09','2026-05-18 08:08:09');
+
+-- messages (27)
+INSERT IGNORE INTO messages (id,conversation_id,sender_id,body,file_path,read_at,created_at) VALUES
+(1,1,9,'What time should I report?',NULL,NULL,DATE_ADD('2026-01-16 18:46:44', INTERVAL 11 HOUR)),
+(2,1,10,'I have all my tools ready.',NULL,NULL,DATE_ADD('2026-01-16 18:46:44', INTERVAL 31 HOUR)),
+(3,2,20,'What time should I report?',NULL,NULL,DATE_ADD('2025-09-09 14:55:03', INTERVAL 32 HOUR)),
+(4,3,33,'The work is done, kindly review when you get a moment.',NULL,NULL,DATE_ADD('2025-10-13 10:21:30', INTERVAL 8 HOUR)),
+(5,4,37,'Please report at 8am, the gate will be open.',NULL,DATE_ADD('2025-12-26 14:13:05', INTERVAL 3 HOUR),DATE_ADD('2025-12-26 14:13:05', INTERVAL 19 HOUR)),
+(6,4,37,'My number is on my profile, thank you.',NULL,NULL,DATE_ADD('2025-12-26 14:13:05', INTERVAL 4 HOUR)),
+(7,5,33,'My number is on my profile, thank you.',NULL,DATE_ADD('2026-01-04 08:31:44', INTERVAL 5 HOUR),DATE_ADD('2026-01-04 08:31:44', INTERVAL 41 HOUR)),
+(8,6,20,'Hi, are you available to start tomorrow morning?',NULL,NULL,DATE_ADD('2026-02-24 07:12:13', INTERVAL 44 HOUR)),
+(9,6,20,'Please report at 8am, the gate will be open.',NULL,NULL,DATE_ADD('2026-02-24 07:12:13', INTERVAL 25 HOUR)),
+(10,7,15,'Noted, I will be there.',NULL,DATE_ADD('2026-06-22 09:02:03', INTERVAL 2 HOUR),DATE_ADD('2026-06-22 09:02:03', INTERVAL 18 HOUR)),
+(11,8,41,'Please report at 8am, the gate will be open.',NULL,NULL,DATE_ADD('2026-07-06 14:11:45', INTERVAL 24 HOUR)),
+(12,8,29,'Great, see you then.',NULL,DATE_ADD('2026-07-06 14:11:45', INTERVAL 2 HOUR),DATE_ADD('2026-07-06 14:11:45', INTERVAL 6 HOUR)),
+(13,9,34,'Thank you for the good work.',NULL,NULL,DATE_ADD('2026-08-14 10:00:20', INTERVAL 22 HOUR)),
+(14,9,15,'Great, see you then.',NULL,NULL,DATE_ADD('2026-08-14 10:00:20', INTERVAL 31 HOUR)),
+(15,10,30,'Perfect, I am on my way.',NULL,DATE_ADD('2025-09-21 13:39:22', INTERVAL 2 HOUR),DATE_ADD('2025-09-21 13:39:22', INTERVAL 32 HOUR)),
+(16,11,2,'Hi, are you available to start tomorrow morning?',NULL,DATE_ADD('2026-01-06 14:26:21', INTERVAL 6 HOUR),DATE_ADD('2026-01-06 14:26:21', INTERVAL 11 HOUR)),
+(17,12,16,'I have all my tools ready.',NULL,NULL,DATE_ADD('2026-02-08 17:55:40', INTERVAL 36 HOUR)),
+(18,12,16,'What time should I report?',NULL,NULL,DATE_ADD('2026-02-08 17:55:40', INTERVAL 47 HOUR)),
+(19,13,17,'Noted, I will be there.',NULL,NULL,DATE_ADD('2026-08-25 09:01:07', INTERVAL 43 HOUR)),
+(20,13,17,'Can you bring extra gloves and cleaning materials?',NULL,NULL,DATE_ADD('2026-08-25 09:01:07', INTERVAL 28 HOUR)),
+(21,14,5,'The work is done, kindly review when you get a moment.',NULL,DATE_ADD('2025-09-24 16:33:08', INTERVAL 6 HOUR),DATE_ADD('2025-09-24 16:33:08', INTERVAL 35 HOUR)),
+(22,14,31,'Great, see you then.',NULL,NULL,DATE_ADD('2025-09-24 16:33:08', INTERVAL 2 HOUR)),
+(23,15,14,'Please report at 8am, the gate will be open.',NULL,NULL,DATE_ADD('2025-11-07 09:28:54', INTERVAL 20 HOUR)),
+(24,16,26,'My number is on my profile, thank you.',NULL,DATE_ADD('2025-12-05 08:01:46', INTERVAL 2 HOUR),DATE_ADD('2025-12-05 08:01:46', INTERVAL 41 HOUR)),
+(25,17,15,'I have arrived at the location.',NULL,NULL,DATE_ADD('2026-02-10 15:22:49', INTERVAL 42 HOUR)),
+(26,18,25,'Thank you for the good work.',NULL,NULL,DATE_ADD('2026-04-25 18:32:35', INTERVAL 42 HOUR)),
+(27,19,26,'I have all my tools ready.',NULL,NULL,DATE_ADD('2026-05-18 08:08:09', INTERVAL 11 HOUR));
+
+-- events (8)
+INSERT IGNORE INTO events (id,title,body,venue,starts_at,status,created_at,updated_at) VALUES
+(1, 'Banda Community Clean-up Day', 'Join residents to clean the market, drainage channels and public spaces. Gloves and bags provided.', 'Banda Market', DATE_ADD(NOW(), INTERVAL 4 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(2, 'Job Seekers Skills Workshop', 'Free workshop on CV writing, interview skills and mobile money registration for job seekers.', 'Banda Community Hall', DATE_ADD(NOW(), INTERVAL 9 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(3, 'Banda Youth Football Tournament', 'Annual community tournament bringing together teams from all five zones.', 'Banda Zone B3 Playground', DATE_ADD(NOW(), INTERVAL 12 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(4, 'Market Vendors Association AGM', 'Annual general meeting for all Banda market vendors to review the year and elect leaders.', 'Banda Market Hall', DATE_ADD(NOW(), INTERVAL 15 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(5, 'Home Safety and First Aid Training', 'Practical first aid and home safety training hosted by Banda Health Centre III.', 'Banda Health Centre III', DATE_ADD(NOW(), INTERVAL 18 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(6, 'Childrens Holiday Reading Club', 'Free holiday reading club for primary school pupils at St. Paul Banda Primary School.', 'St. Paul Banda Primary School', DATE_ADD(NOW(), INTERVAL 6 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(7, 'Banda Womens Savings Fair', 'Exhibition and market day for women-led savings groups and small businesses.', 'Banda Community Hall', DATE_ADD(NOW(), INTERVAL 22 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(8, 'Sacco Registration Drive', 'Community savings and credit cooperative open registration for new members.', 'Banda Zone B1', DATE_ADD(NOW(), INTERVAL 10 DAY), 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY));
+
+-- testimonials (10)
+INSERT IGNORE INTO testimonials (id,name,role,quote,status,created_at,updated_at) VALUES
+(1, 'Grace Nakato', 'Homeowner, Banda', 'I posted a plumbing job in the morning and had a verified worker at my door by afternoon. So convenient compared to asking around the neighbourhood.', 'published', DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 8 DAY)),
+(2, 'David Okello', 'Landlord, Kireka', 'CTMS made managing repairs across my rental units much easier. Clear budgets, ratings and one place for everything.', 'published', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 28 DAY)),
+(3, 'Sarah Namuli', 'Worker', 'I found regular work through the platform and my clients can see my rating. It has changed how I market my skills.', 'published', DATE_SUB(NOW(), INTERVAL 57 DAY), DATE_SUB(NOW(), INTERVAL 26 DAY)),
+(4, 'Josephine Kizza', 'Shop Owner, Banda', 'I needed a quick sales attendant during the festive season and CTMS connected me within a day. Highly recommended.', 'published', DATE_SUB(NOW(), INTERVAL 12 DAY), DATE_SUB(NOW(), INTERVAL 42 DAY)),
+(5, 'Ronald Bbosa', 'Homeowner, Nakawa', 'The painters were professional and the pricing was transparent. I will definitely post my next tasks here.', 'published', DATE_SUB(NOW(), INTERVAL 23 DAY), DATE_SUB(NOW(), INTERVAL 47 DAY)),
+(6, 'Halimah Nabbosa', 'Market Vendor', 'Posting cleaning work for my stall has never been easier. Payments are clear and the workers are reliable.', 'published', DATE_SUB(NOW(), INTERVAL 8 DAY), DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(7, 'Peter Okello', 'Landlord, Kiwatule', 'From plumbing to electrical fixes, I now handle all maintenance through CTMS. It saves me so much time.', 'published', DATE_SUB(NOW(), INTERVAL 43 DAY), DATE_SUB(NOW(), INTERVAL 14 DAY)),
+(8, 'Mariam Achieng', 'Worker', 'Being verified and rated has helped me win more clients. The community knows my work now.', 'published', DATE_SUB(NOW(), INTERVAL 24 DAY), DATE_SUB(NOW(), INTERVAL 47 DAY)),
+(9, 'Charles Ssentongo', 'Client', 'The app matched me with a home tutor for my daughter within two days. Very good experience.', 'published', DATE_SUB(NOW(), INTERVAL 35 DAY), DATE_SUB(NOW(), INTERVAL 19 DAY)),
+(10, 'Ruth Nantongo', 'Worker', 'I appreciate the timely payment notifications and the way the platform protects both workers and clients.', 'published', DATE_SUB(NOW(), INTERVAL 19 DAY), DATE_SUB(NOW(), INTERVAL 11 DAY));
+
+-- partners (8)
+INSERT IGNORE INTO partners (id,name,website,status,created_at,updated_at) VALUES
+(1, 'KCCA Nakawa Division', 'https://www.kcca.go.ug', 'active', NOW(), NOW()),
+(2, 'Reach Out Mbuya', 'https://reachoutmbuya.org', 'active', NOW(), NOW()),
+(3, 'St. Paul Banda Church of Uganda', 'https://stpaulbanda.org', 'active', NOW(), NOW()),
+(4, 'Banda Market Vendors Association', NULL, 'active', NOW(), NOW()),
+(5, 'Banda Youth Emyooga Group', NULL, 'active', NOW(), NOW()),
+(6, 'Banda Health Centre III', 'https://www.health.go.ug', 'active', NOW(), NOW()),
+(7, 'St. Bakhita Homecare Agency', NULL, 'active', NOW(), NOW()),
+(8, 'Kyambogo University', 'https://www.kyu.ac.ug', 'active', NOW(), NOW());
+
+-- newsletter_subscribers (10)
+INSERT IGNORE INTO newsletter_subscribers (id,email,created_at) VALUES
+(1, 'grace.nakato41@gmail.com', DATE_SUB(NOW(), INTERVAL 23 DAY)),
+(2, 'david.okello11@gmail.com', DATE_SUB(NOW(), INTERVAL 11 DAY)),
+(3, 'sarah.namuli15@gmail.com', DATE_SUB(NOW(), INTERVAL 60 DAY)),
+(4, 'joseph.kizza93@gmail.com', DATE_SUB(NOW(), INTERVAL 16 DAY)),
+(5, 'ronald.bbosa23@gmail.com', DATE_SUB(NOW(), INTERVAL 12 DAY)),
+(6, 'halimah.nabbosa90@gmail.com', DATE_SUB(NOW(), INTERVAL 47 DAY)),
+(7, 'peter.okello77@gmail.com', DATE_SUB(NOW(), INTERVAL 24 DAY)),
+(8, 'mariam.achieng99@gmail.com', DATE_SUB(NOW(), INTERVAL 36 DAY)),
+(9, 'charles.ssentongo61@gmail.com', DATE_SUB(NOW(), INTERVAL 24 DAY)),
+(10, 'ruth.nantongo96@gmail.com', DATE_SUB(NOW(), INTERVAL 55 DAY));
+
+-- audit_logs (8)
+INSERT IGNORE INTO audit_logs (id,user_id,action,entity,entity_id,ip_address,user_agent,created_at) VALUES
+(1, '1', 'task.approved', 'task', '1', '127.0.0.1', 'Mozilla/5.0 (Linux)', DATE_SUB(NOW(), INTERVAL 32 DAY)),
+(2, '1', 'user.verified', 'user', '3', '127.0.0.1', 'Mozilla/5.0 (Linux)', DATE_SUB(NOW(), INTERVAL 25 DAY)),
+(3, '2', 'task.posted', 'task', '6', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0)', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(4, '1', 'announcement.published', 'announcement', '1', '127.0.0.1', 'Mozilla/5.0 (Linux)', DATE_SUB(NOW(), INTERVAL 18 DAY)),
+(5, '3', 'application.submitted', 'application', '2', '127.0.0.1', 'Mozilla/5.0 (Linux)', DATE_SUB(NOW(), INTERVAL 19 DAY)),
+(6, '1', 'worker.reviewed', 'worker', '7', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0)', DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(7, '2', 'payment.completed', 'payment', '1', '127.0.0.1', 'Mozilla/5.0 (Linux)', DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(8, '1', 'settings.updated', 'system', NULL, '127.0.0.1', 'Mozilla/5.0 (Macintosh)', DATE_SUB(NOW(), INTERVAL 38 DAY));
+
+SET FOREIGN_KEY_CHECKS=1;

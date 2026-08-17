@@ -100,6 +100,17 @@ $__clientView = auth()['id'] === (int)$task['client_id'];
             </form>
         <?php endif; ?>
 
+        <?php if (auth()['role'] === 'worker' && auth()['id'] !== (int)$task['client_id']): ?>
+            <form class="td-form td-form-chat" method="post" action="<?= url('chat/start') ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="task_id" value="<?= e($task['id']) ?>">
+                <input type="hidden" name="worker_id" value="<?= e(auth()['id']) ?>">
+                <h3><i class="bi bi-chat-dots"></i> Talk to the job poster</h3>
+                <p class="td-form-hint">Ask questions or negotiate before applying.</p>
+                <button class="btn btn-outline-primary"><i class="bi bi-chat-dots"></i> Message <?= e(explode(' ', trim($task['client']))[0]) ?></button>
+            </form>
+        <?php endif; ?>
+
         <h3 class="td-section-title td-applicants-title"><i class="bi bi-people"></i> Applicants <span class="td-count"><?= $__appCount ?></span></h3>
         <?php if ($applications): ?>
             <?php foreach ($applications as $a): ?>

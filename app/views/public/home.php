@@ -121,7 +121,7 @@
                     <img src="<?= asset('images/about-2.jpg') ?>" alt="Banda community members collaborating">
                 </figure>
                 <div class="fm-about-exp">
-                    <div class="fm-about-exp-icon"><i class="fa-regular fa-users"></i></div>
+                    <div class="fm-about-exp-icon"><i class="fa-solid fa-users"></i></div>
                     <div>
                         <strong><?= e($stats['communities']) ?></strong>
                         <span>Active Communities</span>
@@ -241,48 +241,6 @@
                 <span class="btn-text">View All Services</span>
                 <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
             </a>
-        </div>
-    </div>
-</section>
-
-<!-- ============ FEATURES (dark band) ============ -->
-<section class="fm-section fm-features fade-in">
-    <div class="container">
-        <div class="fm-head center">
-            <span class="fm-kicker">Platform Features</span>
-            <h2 class="fm-title">Everything you need to <span>get tasks done</span></h2>
-        </div>
-        <div class="fm-features-grid">
-            <div class="fm-feature">
-                <div class="fc-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-                <h3>Smart Job Search</h3>
-                <p>Find the right tasks or workers quickly with powerful filters, categories and location-based matching across Banda zones.</p>
-            </div>
-            <div class="fm-feature">
-                <div class="fc-icon"><i class="fa-solid fa-user-shield"></i></div>
-                <h3>Verified Profiles</h3>
-                <p>Workers and clients build trust through community verification, ratings, detailed profiles and complete audit trails.</p>
-            </div>
-            <div class="fm-feature">
-                <div class="fc-icon"><i class="fa-solid fa-message"></i></div>
-                <h3>In-App Chat</h3>
-                <p>Discuss task details, negotiate bids and coordinate logistics directly through the platform messaging system.</p>
-            </div>
-            <div class="fm-feature">
-                <div class="fc-icon"><i class="fa-solid fa-star"></i></div>
-                <h3>Ratings &amp; Reviews</h3>
-                <p>Community-driven quality assurance with published ratings, fraud alerts and transparent feedback for every completed task.</p>
-            </div>
-            <div class="fm-feature">
-                <div class="fc-icon"><i class="fa-solid fa-bell"></i></div>
-                <h3>Real-time Notifications</h3>
-                <p>Stay informed with instant alerts for job applications, hires, messages and community announcements.</p>
-            </div>
-            <div class="fm-feature">
-                <div class="fc-icon"><i class="fa-solid fa-chart-line"></i></div>
-                <h3>Community Oversight</h3>
-                <p>Admin oversight ensures fair practices, resolves disputes and maintains a trusted marketplace for everyone.</p>
-            </div>
         </div>
     </div>
 </section>
@@ -434,12 +392,13 @@
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
                                 </div>
-                                <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
                                 <blockquote>"<?= e($t['quote']) ?>"</blockquote>
                                 <div class="fm-t-author">
-                                    <div class="avatar"><?= $initials ?></div>
-                                    <div>
-                                        <strong><?= e($t['name']) ?></strong>
+                                    <div class="fm-t-avatar-thumb">
+                                        <span><?= $initials ?></span>
+                                    </div>
+                                    <div class="fm-t-avatar-info">
+                                        <h4><?= e($t['name']) ?></h4>
                                         <span><?= e($t['role']) ?></span>
                                     </div>
                                 </div>
@@ -459,70 +418,107 @@
 <!-- ============ FAQ ============ -->
 <section id="faq" class="fm-section fm-faq fade-in">
     <div class="container">
-        <div class="fm-head center">
-            <span class="fm-kicker">FAQ</span>
-            <h2 class="fm-title">Frequently asked <span>questions</span></h2>
-            <p>Quick answers to common questions about the Community Task Management System.</p>
-        </div>
-        <div class="fm-faq-list">
-            <?php foreach ($data['faqs'] as $i => $faq): ?>
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#f<?= $i ?>">
-                            <?= e($faq['title']) ?>
-                        </button>
-                    </h2>
-                    <div id="f<?= $i ?>" class="accordion-collapse collapse" data-bs-parent="#faq">
-                        <div class="accordion-body"><?= e($faq['body']) ?></div>
+        <div class="fm-faq-bg">
+            <div class="fm-faq-grid">
+                <div class="fm-faq-intro">
+                    <div class="fm-faq-head">
+                        <span class="fm-kicker">Explore More With Us</span>
+                        <h2 class="fm-faq-title">Frequently asked <span>questions</span></h2>
+                        <p>Quick answers to common questions about the Community Task Management System.</p>
+                    </div>
+                    <ul class="fm-faq-list-ul">
+                        <li><i class="fa-solid fa-circle-check"></i> Register free and post a task in minutes</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Verified local workers with public ratings</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Transparent pricing and safe payments</li>
+                    </ul>
+                    <div class="fm-faq-call">
+                        <a href="#contact" class="fm-faq-call-btn"><i class="fa-solid fa-phone"></i> Need Help? Contact Us</a>
                     </div>
                 </div>
-            <?php endforeach; ?>
+                <div class="fm-faq-accordion">
+                    <div class="accordion" id="faqAccordion">
+                        <?php foreach ($data['faqs'] as $i => $faq): ?>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button <?= $i > 0 ? 'collapsed' : '' ?>" type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#f<?= $i ?>"
+                                        <?= $i > 0 ? 'aria-expanded="false"' : 'aria-expanded="true"' ?>>
+                                        <?= e($faq['title']) ?>
+                                    </button>
+                                </h2>
+                                <div id="f<?= $i ?>" class="accordion-collapse collapse <?= $i === 0 ? 'show' : '' ?>"
+                                    data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body"><p><?= e($faq['body']) ?></p></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+</div>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- ============ CONTACT ============ -->
-<section id="contact" class="fm-section fm-contact fade-in">
+<!-- ============ PLATFORM FEATURES (ncare services style) ============ -->
+<section class="fm-section fm-features fade-in">
     <div class="container">
         <div class="fm-head center">
-            <span class="fm-kicker">Contact</span>
-            <h2 class="fm-title">Get in <span>touch</span></h2>
-            <p>Have a question or want to partner with us? Send us a message.</p>
+            <span class="fm-kicker">Explore Services With Us</span>
+            <h2 class="fm-title">Fast And Reliable Services</h2>
         </div>
-        <div class="fm-contact-card">
-            <form method="post" action="<?= url('contact') ?>" class="contact-form">
-                <?= csrf_field() ?>
-                <div class="form-group">
-                    <label for="name">Your Name</label>
-                    <input id="name" class="form-control" name="name" placeholder="e.g. John Mukasa" required>
+        <div class="fm-service-row">
+            <div class="fm-service-item">
+                <div class="fm-service-thumb">
+                    <img src="<?= asset('images/about-2.jpg') ?>" alt="Ratings and reviews">
                 </div>
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input id="email" class="form-control" name="email" type="email" placeholder="e.g. john@example.com" required>
+                <div class="fm-service-info-hover">
+                    <div class="fm-service-icon"><span><i class="fa-solid fa-star"></i></span></div>
+                    <div class="fm-service-content">
+                        <h5 class="fm-service-title"><a href="<?= url('register') ?>">Ratings &amp; Reviews</a></h5>
+                        <p>Community-driven quality assurance with published ratings, fraud alerts and transparent feedback for every completed task.</p>
+                        <a class="fm-service-btn" href="<?= url('register') ?>">Explore More <i class="fa-solid fa-arrow-right-long"></i></a>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="message">Message</label>
-                    <textarea id="message" class="form-control" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+                <div class="fm-service-info">
+                    <div class="fm-service-icon"><span><i class="fa-solid fa-star"></i></span></div>
+                    <h5 class="fm-service-title"><a href="<?= url('register') ?>">Ratings &amp; Reviews</a></h5>
                 </div>
-                <button class="cp-btn"><span class="btn-text">Send Message</span> <span class="btn-icon"><i class="fa-regular fa-paper-plane"></i></span></button>
-            </form>
+            </div>
+            <div class="fm-service-item">
+                <div class="fm-service-thumb">
+                    <img src="<?= asset('images/about-1.jpg') ?>" alt="Verified profiles">
+                </div>
+                <div class="fm-service-info-hover">
+                    <div class="fm-service-icon"><span><i class="fa-solid fa-user-shield"></i></span></div>
+                    <div class="fm-service-content">
+                        <h5 class="fm-service-title"><a href="<?= url('register') ?>">Verified Profiles</a></h5>
+                        <p>Workers and clients build trust through community verification, ratings, detailed profiles and complete audit trails.</p>
+                        <a class="fm-service-btn" href="<?= url('register') ?>">Explore More <i class="fa-solid fa-arrow-right-long"></i></a>
+                    </div>
+                </div>
+                <div class="fm-service-info">
+                    <div class="fm-service-icon"><span><i class="fa-solid fa-user-shield"></i></span></div>
+                    <h5 class="fm-service-title"><a href="<?= url('register') ?>">Verified Profiles</a></h5>
+                </div>
+            </div>
+            <div class="fm-service-item">
+                <div class="fm-service-thumb">
+                    <img src="<?= asset('images/hero-slide-1.jpg') ?>" alt="Smart job search">
+                </div>
+                <div class="fm-service-info-hover">
+                    <div class="fm-service-icon"><span><i class="fa-solid fa-magnifying-glass"></i></span></div>
+                    <div class="fm-service-content">
+                        <h5 class="fm-service-title"><a href="<?= url('jobs') ?>">Smart Job Search</a></h5>
+                        <p>Find the right tasks or workers quickly with powerful filters, categories and location-based matching across Banda zones.</p>
+                        <a class="fm-service-btn" href="<?= url('jobs') ?>">Explore More <i class="fa-solid fa-arrow-right-long"></i></a>
+                    </div>
+                </div>
+                <div class="fm-service-info">
+                    <div class="fm-service-icon"><span><i class="fa-solid fa-magnifying-glass"></i></span></div>
+                    <h5 class="fm-service-title"><a href="<?= url('jobs') ?>">Smart Job Search</a></h5>
+                </div>
+            </div>
         </div>
     </div>
 </section>
-
-<?php if ($data['partners']): ?>
-<!-- ============ PARTNERS ============ -->
-<section class="fm-partners fade-in">
-    <div class="container">
-        <div class="fm-head center">
-            <span class="fm-kicker">Our Partners</span>
-            <h2 class="fm-title">Trusted by local organisations</h2>
-        </div>
-        <div class="fm-partners-row">
-            <?php foreach ($data['partners'] as $p): ?>
-                <a class="fm-partner" href="<?= $p['website'] ? e($p['website']) : '#' ?>" target="_blank" rel="noopener"><?= e($p['name']) ?></a>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-<?php endif; ?>

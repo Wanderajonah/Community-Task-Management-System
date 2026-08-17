@@ -50,7 +50,7 @@ foreach ($conversations as $c) {
                 </div>
             </div>
 
-            <div class="dash-chat-messages">
+            <div class="dash-chat-messages" data-user="<?= e(auth()['id']) ?>" data-conversation="<?= e($conversationId) ?>">
                 <?php foreach ($messages as $m): ?>
                     <div class="dash-bubble <?= $m['sender_id'] == auth()['id'] ? 'mine' : 'theirs' ?>">
                         <p><?= nl2br(e($m['body'])) ?></p>
@@ -74,3 +74,51 @@ foreach ($conversations as $c) {
         <?php endif; ?>
     </section>
 </div>
+
+<script>
+(function () {
+    'use strict';
+    var thread = document.querySelector('.dash-chat-messages');
+    if (!thread) return;
+    var conversationId = thread.getAttribute('data-conversation') || '';
+    var userId = thread.getAttribute('data-user') || '';
+    if (!conversationId) return;
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fmtTime(s) {
+        if (!s) return '';
+        var d = new Date(String(s).replace(' ', 'T'));
+        if (isNaN(d.getTime())) return esc(s);
+        return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+    function nearBottom() {
+        return thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
+    }
+    function render(msgs) {
+        var html = '';
+        (msgs || []).forEach(function (m) {
+            var mine = parseInt(m.sender_id, 10) === parseInt(userId, 10);
+            var read = m.read_at ? ' &middot; &#10003; read' : '';
+            html += '<div class="dash-bubble ' + (mine ? 'mine' : 'theirs') + '">'
+                + '<p>' + esc(m.body).replace(/\n/g, '<br>') + '</p>'
+                + '<small>' + fmtTime(m.created_at) + read + '</small>'
+                + '</div>';
+        });
+        var stick = nearBottom();
+        thread.innerHTML = html;
+        if (stick) thread.scrollTop = thread.scrollHeight;
+    }
+    function poll() {
+        fetch('<?= url('chat/poll') ?>?conversation_id=' + encodeURIComponent(conversationId), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) { if (data) render(data.messages || []); })
+            .catch(function () {});
+    }
+    thread.scrollTop = thread.scrollHeight;
+    setInterval(poll, 4000);
+})();
+</script>

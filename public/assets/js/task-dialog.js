@@ -88,6 +88,10 @@
     $scope.find('form').each(function () {
       var $f = $(this);
       $f.off('submit.tkDialog').on('submit.tkDialog', function (e) {
+        var action = $f.attr('action') || '';
+        // Chat forms must submit natively so the server's redirect
+        // (with conversation_id) is followed by the browser.
+        if (action.indexOf('chat') !== -1) return;
         e.preventDefault();
         var action = $f.attr('action') || '';
         var $btn = $f.find('button[type="submit"]').first();
@@ -100,10 +104,6 @@
           contentType: false
         })
           .done(function () {
-            if (action.indexOf('chat') !== -1) {
-              window.location.href = '/chat';
-              return;
-            }
             refreshDialog($btn.text().trim());
           })
           .fail(function () {

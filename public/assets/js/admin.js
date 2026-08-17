@@ -119,42 +119,50 @@
     };
   }
 
-  function gradient(ctx, color, alpha) {
-    var g = ctx.createLinearGradient(0, 0, 0, 220);
-    g.addColorStop(0, color.replace('1)', alpha + ')'));
-    g.addColorStop(1, color.replace('1)', '0)'));
-    return g;
-  }
-
-  // Task Overview (area)
+  // Task Overview (stacked bar: posted vs completed per month)
   if (s.monthly_jobs && document.getElementById('tkTasksChart')) {
     var d = s.monthly_jobs;
+    var c = s.monthly_jobs_completed || d.map(function () { return { total: 0 }; });
     var ctx = document.getElementById('tkTasksChart');
     new Chart(ctx, {
-      type: 'line',
+      type: 'bar',
       data: {
         labels: d.map(function (i) { return i.label; }),
-        datasets: [{
-          data: d.map(function (i) { return i.total; }),
-          borderColor: '#65CB3B',
-          backgroundColor: gradient(ctx.getContext('2d'), 'rgba(101,203,59,1)', '.15'),
-          fill: true,
-          tension: .4,
-          pointRadius: 3,
-          pointHoverRadius: 5,
-          pointBackgroundColor: '#65CB3B',
-          borderWidth: 2
-        }]
+        datasets: [
+          {
+            label: 'Posted',
+            data: d.map(function (i) { return i.total; }),
+            backgroundColor: '#65CB3B',
+            borderRadius: { topLeft: 4, topRight: 4 },
+            maxBarThickness: 22
+          },
+          {
+            label: 'Completed',
+            data: c.map(function (i) { return i.total; }),
+            backgroundColor: '#3B82F6',
+            borderRadius: { topLeft: 4, topRight: 4 },
+            maxBarThickness: 22
+          }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { display: false },
-          tooltip: mkTooltip({ callbacks: { label: function (c) { return ' ' + c.parsed.y + ' tasks'; } } })
+          legend: { display: true, position: 'bottom', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, padding: 16 } },
+          tooltip: mkTooltip({ callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + c.parsed.y + ' tasks'; } } })
         },
-        scales: baseScales()
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor }, border: { color: gridColor }, stacked: true },
+          y: {
+            beginAtZero: true,
+            stacked: true,
+            grid: { color: gridColor, borderDash: [3, 3] },
+            border: { display: false },
+            ticks: { color: tickColor }
+          }
+        }
       }
     });
   }

@@ -24,9 +24,7 @@
     <div class="container">
         <div class="top-inner">
             <ul class="top-list">
-                <li><i class="fa-regular fa-envelope"></i> info@bandactms.test</li>
-                <li class="d-none d-sm-inline"><span class="dot">·</span></li>
-                <li class="d-none d-sm-inline"><i class="fa-solid fa-location-dot"></i> Banda, Nakawa Division</li>
+                <li><i class="fa-solid fa-clipboard-list"></i> COMMUNITY TASK MANAGEMENT SYSTEM (CTMS)</li>
             </ul>
             <ul class="social-list">
                 <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
@@ -49,7 +47,6 @@
                 <a href="#categories">Services</a>
                 <a href="#how">How It Works</a>
                 <a href="<?= url('jobs') ?>">Jobs</a>
-                <a href="#contact">Contact</a>
                 <div class="nav-actions">
                     <a class="cp-btn cp-btn-sm cp-btn-outline" href="<?= url('login') ?>">Login</a>
                     <a class="cp-btn cp-btn-sm" href="<?= url('register') ?>">
@@ -82,50 +79,73 @@
 
 <footer class="footer">
     <div class="container">
-        <div class="footer-grid">
-            <div>
-                <a href="<?= url('') ?>" class="footer-logo">
-                    <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="footer-logo-img">
-                </a>
-                <p>The Community-Based Task Management System (CTMS) connects people looking for jobs with households, businesses and organisations advertising work with households and businesses across Banda, Nakawa Division.</p>
-                <div class="social-links">
+        <div class="footer-contact-shell">
+            <div class="footer-copy">
+                <h2>Send Us Message We Will Get Back To Your ASAP!</h2>
+                <div class="footer-info-grid">
+                    <div class="footer-brand">
+                        <a href="<?= url('') ?>" class="footer-logo" aria-label="Community Task Management System home">
+                            <img src="<?= asset('images/logo.png') ?>" alt="Community Task Management System" class="footer-logo-img">
+                        </a>
+                        <p>The world's first and largest digital task marketplace for Banda communities, connecting people who need work done with trusted local workers.</p>
+                        <div class="footer-contact-list">
+                            <div class="footer-contact-item">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>Banda, Nakawa Division, Kampala, Uganda</span>
+                            </div>
+                            <div class="footer-contact-item">
+                                <i class="fa-solid fa-envelope"></i>
+                                <a href="mailto:needhelp@company.com">needhelp@company.com</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer-col">
+                        <h4 class="footer-title">Services</h4>
+                        <ul class="footer-links footer-services-list">
+                            <li><a href="<?= url('jobs') ?>">Cleaning</a></li>
+                            <li><a href="<?= url('jobs') ?>">Plumbing</a></li>
+                            <li><a href="<?= url('jobs') ?>">Electrical</a></li>
+                            <li><a href="<?= url('jobs') ?>">Carpentry</a></li>
+                            <li><a href="<?= url('jobs') ?>">Gardening</a></li>
+                            <li><a href="<?= url('jobs') ?>">Painting</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-form-card">
+                <div class="footer-form-header">Sent A Message</div>
+                <form method="post" action="<?= url('contact') ?>" class="footer-form">
+                    <?= csrf_field() ?>
+                    <div class="footer-field">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="name" placeholder="Your Name*" required>
+                    </div>
+                    <div class="footer-field">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" name="email" placeholder="Email Address*" required>
+                    </div>
+                    <div class="footer-field footer-field-textarea">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <textarea name="message" rows="5" placeholder="Enter Your Message here" required></textarea>
+                    </div>
+                    <div class="footer-submit-wrap">
+                        <button type="submit"><i class="fa-solid fa-paper-plane"></i> Get In Touch</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-wrap">
+                <div class="footer-copyright">
+                    &copy; <?= date('Y') ?> CTMS. All Rights Reserved
+                </div>
+                <div class="footer-social">
                     <a href="#"><i class="fab fa-facebook-f"></i></a>
                     <a href="#"><i class="fab fa-twitter"></i></a>
                     <a href="#"><i class="fab fa-instagram"></i></a>
                     <a href="#"><i class="fab fa-linkedin-in"></i></a>
                 </div>
             </div>
-            <div>
-                <h4>Quick Links</h4>
-                <ul class="footer-links">
-                    <li><a href="<?= url('about') ?>">About Us</a></li>
-                    <li><a href="#categories">Services</a></li>
-                    <li><a href="#how">How It Works</a></li>
-                    <li><a href="<?= url('jobs') ?>">Latest Jobs</a></li>
-                    <li><a href="#faq">FAQs</a></li>
-                </ul>
-            </div>
-            <div>
-                <h4>For Users</h4>
-                <ul class="footer-links">
-                    <li><a href="<?= url('register') ?>">Create Account</a></li>
-                    <li><a href="<?= url('login') ?>">Login</a></li>
-                    <li><a href="<?= url('register') ?>">Post a Task</a></li>
-                    <li><a href="<?= url('register') ?>">Become a Worker</a></li>
-                </ul>
-            </div>
-            <div>
-                <h4>Newsletter</h4>
-                <p>Stay updated with the latest community jobs and platform news.</p>
-                <form method="post" action="<?= url('newsletter') ?>" class="newsletter-form">
-                    <?= csrf_field() ?>
-                    <input type="email" name="email" placeholder="Your email" required>
-                    <button class="cp-btn cp-btn-sm"><i class="fa-regular fa-paper-plane"></i></button>
-                </form>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            &copy; <?= date('Y') ?> Community Task Management System (CTMS). All rights reserved.
         </div>
     </div>
 </footer>

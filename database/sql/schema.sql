@@ -302,9 +302,7 @@ INSERT INTO cms_pages (slug, title, body, type, status, sort_order) VALUES
 ('how-to-post-a-task', 'How do I post a task?', 'Register as a client, then click "Post a Task" from your dashboard. Add a clear title, category, budget and location so workers in your area can find you quickly.', 'faq', 'published', 1),
 ('how-to-become-a-worker', 'How do I become a worker?', 'Create an account and choose "Become a Worker". Complete your profile with your skills, experience, availability and location, then start applying for tasks in your community.', 'faq', 'published', 2),
 ('worker-verification', 'How are workers verified?', 'Workers build trust through community verification, ratings from completed tasks, detailed profiles and admin oversight. Verified profiles are clearly marked on the platform.', 'faq', 'published', 3),
-('platform-costs', 'What does it cost to use CTMS?', 'Posting tasks and applying for jobs is free. Any low-cost platform fees, where applicable, are clearly shown before you confirm a transaction.', 'faq', 'published', 4),
-('how-payments-work', 'How do payments work?', 'Agree on the budget with your worker, then pay only after the task is completed to your satisfaction. Reviews are recorded after every completed job to keep quality high.', 'faq', 'published', 5),
-('covered-areas', 'Which areas are covered?', 'The platform serves the Banda community in Nakawa Division and its surrounding zones, with hyper-local matching across nearby communities.', 'faq', 'published', 6);
+('platform-costs', 'What does it cost to use CTMS?', 'Posting tasks and applying for jobs is free. Any low-cost platform fees, where applicable, are clearly shown before you confirm a transaction.', 'faq', 'published', 4);
 
 CREATE TABLE testimonials (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

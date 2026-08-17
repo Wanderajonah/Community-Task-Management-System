@@ -29,6 +29,7 @@ final class Platform extends Model
     {
         return [
             'monthly_jobs' => $this->backfillMonthly('SELECT DATE_FORMAT(created_at,"%Y-%m") label, COUNT(*) total FROM tasks WHERE deleted_at IS NULL GROUP BY label'),
+            'monthly_jobs_completed' => $this->backfillMonthly('SELECT DATE_FORMAT(completed_at,"%Y-%m") label, COUNT(*) total FROM tasks WHERE status="completed" AND deleted_at IS NULL AND completed_at IS NOT NULL GROUP BY label'),
             'monthly_users' => $this->backfillMonthly('SELECT DATE_FORMAT(created_at,"%Y-%m") label, COUNT(*) total FROM users WHERE deleted_at IS NULL GROUP BY label'),
             'monthly_revenue' => $this->backfillMonthly('SELECT DATE_FORMAT(created_at,"%Y-%m") label, COALESCE(SUM(platform_fee),0) total FROM payments WHERE status="completed" GROUP BY label'),
             'top_categories' => $this->all('SELECT c.name label, COUNT(t.id) total FROM categories c LEFT JOIN tasks t ON t.category_id=c.id GROUP BY c.id HAVING COUNT(t.id) > 0 ORDER BY total DESC LIMIT 8'),
@@ -64,8 +65,7 @@ final class Platform extends Model
             'announcements' => $this->all('SELECT * FROM announcements WHERE status="published" ORDER BY published_at DESC LIMIT 3'),
             'reviews' => $this->all('SELECT r.*,u.name reviewer,rv.name reviewee FROM ratings r JOIN users u ON u.id=r.reviewer_id JOIN users rv ON rv.id=r.reviewee_id WHERE r.status="published" ORDER BY r.created_at DESC LIMIT 6'),
             'faqs' => $this->all('SELECT * FROM cms_pages WHERE type="faq" AND status="published" ORDER BY sort_order'),
-            'testimonials' => $this->all('SELECT * FROM testimonials WHERE status="published" ORDER BY created_at DESC LIMIT 6'),
-            'partners' => $this->all('SELECT * FROM partners WHERE status="active" ORDER BY name'),
+            'testimonials' => $this->all('SELECT * FROM testimonials WHERE status="published" ORDER BY created_at DESC LIMIT 4'),
             'cms' => $this->all('SELECT slug,title,body FROM cms_pages WHERE status="published"'),
         ];
     }
